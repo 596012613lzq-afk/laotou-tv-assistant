@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>老头电视助手 · 电视/盒子管理</title>
+<style>
+:root{--bg:#14161c;--panel:#1c1f27;--panel2:#232733;--line:#2e3341;--txt:#e8ebf2;--dim:#8b95a8;--acc:#3b82f6;--ok:#22c55e;--warn:#f59e0b;--bad:#ef4444}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.6 "Microsoft YaHei",system-ui,sans-serif}
+.top{display:flex;gap:10px;align-items:center;padding:14px 18px;background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:9;flex-wrap:wrap}
+.logo{font-weight:700;font-size:16px;margin-right:8px;letter-spacing:1px}
+input,select,textarea{background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:8px 10px;font-size:13px;outline:none;font-family:inherit}
+input:focus,textarea:focus{border-color:var(--acc)}
+button{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:8px 14px;font-size:13px;cursor:pointer;font-family:inherit}
+button:hover{filter:brightness(1.12)}
+button.ghost{background:var(--panel2);border:1px solid var(--line);color:var(--txt)}
+button.sm{padding:5px 10px;font-size:12px}
+button.bad{background:#7f1d1d;border:1px solid #991b1b}
+.wrap{display:grid;grid-template-columns:212px 1fr;gap:0;min-height:calc(100vh - 58px)}
+nav{background:var(--panel);border-right:1px solid var(--line);padding:12px 8px}
+nav b{display:block;color:var(--dim);font-size:11px;margin:12px 8px 6px;letter-spacing:1px}
+nav a{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:8px;color:var(--txt);text-decoration:none;font-size:13px;cursor:pointer}
+nav a:hover{background:var(--panel2)}
+nav a.on{background:#243044;color:#fff}
+nav a i{font-style:normal;width:16px;text-align:center;opacity:.9}
+main{padding:16px 18px 40px;overflow:auto}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+.card h3{margin:0 0 10px;font-size:14px;color:#fff;display:flex;gap:8px;align-items:center;justify-content:space-between}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.kv{background:var(--panel2);border-radius:8px;padding:9px 11px}
+.kv span{display:block;color:var(--dim);font-size:11px}
+.kv b{font-weight:600;font-size:13px;word-break:break-all}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tip{color:var(--dim);font-size:12px}
+pre{background:#101319;border:1px solid var(--line);border-radius:8px;padding:10px;font-size:12px;white-space:pre-wrap;max-height:240px;overflow:auto;color:#b9c4d8;margin:8px 0 0}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;border:1px solid var(--line);color:var(--dim)}
+.pill.on{color:var(--ok);border-color:#14532d;background:#0d2a1a}
+.pill.off{color:var(--bad);border-color:#7f1d1d;background:#2a0d0d}
+.pad{display:grid;grid-template-columns:repeat(3,72px);gap:8px;justify-content:center;margin:6px 0 10px}
+.pad button{height:56px;background:var(--panel2);border:1px solid var(--line);color:var(--txt);font-size:13px}
+.pad button.ok{background:#1e3a5f;border-color:#2b4f80}
+.keys{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.keys button{background:var(--panel2);border:1px solid var(--line);color:var(--txt);padding:9px 12px}
+#shot{max-width:100%;border-radius:10px;border:1px solid var(--line);display:block}
+.apps{max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+.app{display:flex;align-items:center;gap:10px;padding:8px 11px;border-bottom:1px solid var(--line);font-size:12.5px}
+.app:last-child{border-bottom:0}
+.app code{color:#9fb0c9;flex:1;word-break:break-all;font-size:12px}
+.hide{display:none!important}
+.view{display:none}
+.view.on{display:block}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="logo">老头电视助手</div>
+  <input id="ip" placeholder="设备 IP，如 192.168.5.3" style="width:200px" value="192.168.5.3">
+  <input id="port" placeholder="端口" style="width:76px" value="5555">
+  <button onclick="connectDev()">连接</button>
+  <button class="ghost" onclick="refresh()">刷新设备</button>
+  <select id="serial" style="min-width:190px" onchange="switchDev()"></select>
+  <span id="state" class="pill">未连接</span>
+  <span class="tip" id="adbTip"></span>
+</div>
+
+<div class="wrap">
+  <nav>
+    <b>设备</b>
+    <a class="on" data-v="home"><i>▣</i>设备信息</a>
+    <a data-v="apps"><i>▤</i>应用管理</a>
+    <a data-v="install"><i>＋</i>安装 APK</a>
+    <b>操作</b>
+    <a data-v="remote"><i>◉</i>虚拟遥控</a>
+    <a data-v="shot"><i>◫</i>远程截图</a>
+    <a data-v="files"><i>⇅</i>文件传输</a>
+    <b>高级</b>
+    <a data-v="shell"><i>&gt;_</i>ADB 命令</a>
+    <a data-v="tools"><i>✦</i>一键优化</a>
+  </nav>
+
+  <main>
+    <!-- 设备信息 -->
+    <section class="view on" id="v-home">
+      <div class="card">
+        <h3>设备信息 <button class="ghost sm" onclick="loadInfo()">重新读取</button></h3>
+        <div class="grid" id="info"></div>
+      </div>
+      <div class="card">
+        <h3>快捷操作</h3>
+        <div class="row">
+          <button onclick="key('home')">回到桌面</button>
+          <button class="ghost" onclick="api('/api/scrcpy',{})">打开投屏(QtScrcpy)</button>
+          <button class="ghost" onclick="optimize()">清理缓存</button>
+          <button class="ghost" onclick="shellRun('reboot')">重启设备</button>
+        </div>
+        <pre id="homeOut" class="hide"></pre>
+      </div>
+    </section>
+
+    <!-- 应用 -->
+    <section class="view" id="v-apps">
+      <div class="card">
+        <h3>应用管理
+          <span class="row">
+            <select id="kind" onchange="loadApps()">
+              <option value="third">第三方应用</option>
+              <option value="system">系统应用</option>
+              <option value="all">全部</option>
+            </select>
+            <button class="ghost sm" onclick="loadApps()">刷新列表</button>
+          </span>
+        </h3>
+        <div class="apps" id="appList"><div class="app"><code>点击刷新列表加载</code></div></div>
+        <pre id="appOut" class="hide"></pre>
+      </div>
+    </section>
+
+    <!-- 安装 -->
+    <section class="view" id="v-install">
+      <div class="card">
+        <h3>安装 APK</h3>
+        <p class="tip">选择或拖入 APK，自动 adb install -r -d（保留数据、允许降级）。可多选批量装。</p>
+        <div id="drop" style="border:1px dashed var(--line);border-radius:12px;padding:26px;text-align:center;color:var(--dim)">
+          把 APK 拖到这里，或 <button class="sm" onclick="document.getElementById('apk').click()">选择文件</button>
+          <input id="apk" type="file" accept=".apk" multiple class="hide">
+        </div>
+        <pre id="instOut">等待安装…</pre>
+      </div>
+    </section>
+
+    <!-- 遥控 -->
+    <section class="view" id="v-remote">
+      <div class="card">
+        <h3>虚拟遥控</h3>
+        <div class="pad">
+          <span></span><button onclick="key('up')">▲</button><span></span>
+          <button onclick="key('left')">◀</button><button class="ok" onclick="key('center')">确定</button><button onclick="key('right')">▶</button>
+          <span></span><button onclick="key('down')">▼</button><span></span>
+        </div>
+        <div class="keys">
+          <button onclick="key('back')">返回</button>
+          <button onclick="key('home')">主页</button>
+          <button onclick="key('menu')">菜单</button>
+          <button onclick="key('volup')">音量+</button>
+          <button onclick="key('voldown')">音量−</button>
+          <button onclick="key('play')">播放/暂停</button>
+          <button onclick="key('power')">电源</button>
+        </div>
+        <div class="row" style="margin-top:12px">
+          <input id="txt" placeholder="输入文字发送到电视的输入框" style="flex:1;min-width:220px">
+          <button onclick="sendText()">发送文字</button>
+          <button class="ghost" onclick="key('del')">删除</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 截图 -->
+    <section class="view" id="v-shot">
+      <div class="card">
+        <h3>远程截图 <button class="sm" onclick="shot()">截一张</button></h3>
+        <img id="shot" alt="点上面按钮截图" src="">
+      </div>
+    </section>
+
+    <!-- 文件 -->
+    <section class="view" id="v-files">
+      <div class="card">
+        <h3>上传到设备</h3>
+        <div class="row">
+          <input id="remoteDir" value="/sdcard/Download/" style="flex:1;min-width:240px">
+          <button onclick="document.getElementById('upf').click()">选择文件上传</button>
+          <input id="upf" type="file" multiple class="hide">
+        </div>
+        <pre id="pushOut">未上传</pre>
+      </div>
+      <div class="card">
+        <h3>从设备下载</h3>
+        <div class="row">
+          <input id="pullPath" value="/sdcard/" style="flex:1;min-width:240px">
+          <button class="ghost" onclick="ls()">列目录</button>
+          <button onclick="pull()">下载文件</button>
+        </div>
+        <pre id="lsOut" class="hide"></pre>
+      </div>
+    </section>
+
+    <!-- shell -->
+    <section class="view" id="v-shell">
+      <div class="card">
+        <h3>ADB 命令 <button class="ghost sm" onclick="document.getElementById('cmd').value='pm list packages -3'">示例</button></h3>
+        <div class="row">
+          <input id="cmd" placeholder="如：pm list packages -3 / dumpsys battery / getprop" style="flex:1;min-width:260px">
+          <button onclick="runCmd()">执行</button>
+        </div>
+        <pre id="cmdOut">等待执行…</pre>
+      </div>
+    </section>
+
+    <!-- 工具 -->
+    <section class="view" id="v-tools">
+      <div class="card">
+        <h3>一键优化</h3>
+        <div class="row">
+          <button onclick="optimize()">清理应用缓存</button>
+          <button class="ghost" onclick="shellRun('am kill-all')">结束后台进程</button>
+          <button class="ghost" onclick="shellRun('settings put global window_animation_scale 0; settings put global transition_animation_scale 0; settings put global animator_duration_scale 0')">关闭动画(提速)</button>
+          <button class="ghost" onclick="shellRun('settings put global window_animation_scale 1; settings put global transition_animation_scale 1; settings put global animator_duration_scale 1')">恢复动画</button>
+        </div>
+        <pre id="toolOut" class="hide"></pre>
+      </div>
+      <div class="card">
+        <h3>说明</h3>
+        <p class="tip" style="margin:0">所有操作走 adb，需要设备已开启「网络调试 / ADB 调试」。电视盒子上通常在 设置 → 关于 → 连点版本号 → 开发者选项 → USB 调试/网络调试。</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+let S = { serial: "" };
+
+function api(path, opt) {
+  return fetch(path, Object.assign({ headers: { 'Content-Type': 'application/octet-stream' } }, opt || {}))
+    .then(r => r.headers.get('Content-Type').includes('json') ? r.json() : r.text());
+}
+function qs(extra) {
+  const p = new URLSearchParams(Object.assign({ serial: S.serial }, extra || {}));
+  return p.toString();
+}
+function out(id, txt) {
+  const el = document.getElementById(id);
+  el.classList.remove('hide');
+  el.textContent = typeof txt === 'string' ? txt : JSON.stringify(txt, null, 2);
+}
+function refresh() {
+  api('/api/devices?' + qs()).then(d => {
+    const sel = document.getElementById('serial');
+    sel.innerHTML = '';
+    d.devices.forEach(v => {
+      const o = document.createElement('option');
+      o.value = v.serial;
+      o.textContent = v.serial + '  (' + v.state + ')';
+      if (v.state !== 'device') o.textContent += ' — 未授权/离线';
+      sel.appendChild(o);
+    });
+    S.serial = d.serial || ''; sel.value = S.serial;
+    setState();
+    if (S.serial) loadInfo();
+  });
+}
+function setState() {
+  const el = document.getElementById('state');
+  el.className = 'pill ' + (S.serial ? 'on' : 'off');
+  el.textContent = S.serial ? '已连接 ' + S.serial : '未连接';
+}
+function switchDev() { S.serial = document.getElementById('serial').value; setState(); }
+function connectDev() {
+  const ip = document.getElementById('ip').value.trim(), port = document.getElementById('port').value.trim() || '5555';
+  out('homeOut', '正在连接 ' + ip + ':' + port + ' …');
+  api('/api/connect?' + qs({ ip, port }), { method: 'POST' }).then(d => refresh());
+}
+function loadInfo() {
+  if (!S.serial) { out('info', '没有设备，先在顶部填 IP 点连接'); return; }
+  api('/api/info?' + qs()).then(g => {
+    const map = [['型号', g.model], ['品牌', g.brand], ['Android', g.android + ' (API ' + g.sdk + ')'],
+      ['CPU 架构', g.abi], ['序列号', g.serial], ['分辨率', g.size], ['内存', g.ram ? g.ram + ' GB' : ''],
+      ['存储', g.storage], ['网络', g.ip]];
+    document.getElementById('info').innerHTML = map.map(([k, v]) =>
+      '<div class="kv"><span>' + k + '</span><b>' + (v || '—') + '</b></div>').join('');
+  });
+}
+function loadApps() {
+  if (!S.serial) return alert('先连接设备');
+  out('appOut', '正在读取应用列表…');
+  api('/api/apps?' + qs({ kind: document.getElementById('kind').value })).then(d => {
+    document.getElementById('appOut').classList.add('hide');
+    const box = document.getElementById('appList');
+    box.innerHTML = d.apps.map(pkg =>
+      '<div class="app"><code>' + pkg + '</code>' +
+      '<button class="sm ghost" onclick="appAct(\'' + pkg + '\',\'stop\')">强停</button>' +
+      '<button class="sm ghost" onclick="appAct(\'' + pkg + '\',\'clear\')">清数据</button>' +
+      '<button class="sm ghost" onclick="appAct(\'' + pkg + '\',\'disable\')">禁用</button>' +
+      '<button class="sm ghost" onclick="appAct(\'' + pkg + '\',\'enable\')">启用</button>' +
+      '<button class="sm bad" onclick="appAct(\'' + pkg + '\',\'uninstall\')">卸载</button></div>').join('') ||
+      '<div class="app"><code>没有应用</code></div>';
+  });
+}
+function appAct(pkg, action) {
+  if (action === 'uninstall' && !confirm('卸载 ' + pkg + ' ？（只从当前用户移除，不是系统级删除）')) return;
+  api('/api/app_action?' + qs({ pkg, action }), { method: 'POST' }).then(d => out('appOut', pkg + ' → ' + action + '\n' + d.result));
+}
+function key(code) { api('/api/key?' + qs({ code }), { method: 'POST' }); }
+function sendText() {
+  const t = document.getElementById('txt').value;
+  if (!t) return;
+  api('/api/text?' + qs({ text: t }), { method: 'POST' });
+  document.getElementById('txt').value = '';
+}
+function shot() { document.getElementById('shot').src = '/api/screenshot?' + qs({ t: Date.now() }); }
+function runCmd() {
+  const c = document.getElementById('cmd').value.trim();
+  out('cmdOut', '$ ' + c + '\n执行中…');
+  api('/api/shell?' + qs({ cmd: c }), { method: 'POST' }).then(d => out('cmdOut', '$ ' + c + '\n' + d.result));
+}
+function shellRun(c) {
+  api('/api/shell?' + qs({ cmd: c }), { method: 'POST' }).then(d => out('toolOut', '$ ' + c + '\n' + d.result));
+}
+function optimize() {
+  api('/api/optimize?' + qs(), { method: 'POST' }).then(d => out('homeOut', d.result));
+}
+function ls() {
+  api('/api/ls?' + qs({ path: document.getElementById('pullPath').value })).then(d => out('lsOut', d.raw));
+}
+function pull() {
+  const p = document.getElementById('pullPath').value.trim();
+  if (!p) return;
+  window.location = '/api/pull?' + qs({ path: p });
+}
+
+// 安装：上传 + 逐个装
+const drop = document.getElementById('drop');
+const apkInput = document.getElementById('apk');
+function installFiles(files) {
+  const list = Array.from(files).filter(f => /\.apk$/i.test(f.name));
+  if (!list.length) return;
+  if (!S.serial) return alert('先连接设备');
+  let i = 0;
+  const next = () => {
+    if (i >= list.length) { out('instOut', prev + '\n全部完成'); return; }
+    const f = list[i++];
+    out('instOut', prev + '\n正在安装 ' + f.name + ' …');
+    fetch('/api/install?' + qs({ name: f.name }), { method: 'POST', body: f })
+      .then(r => r.json()).then(d => { prev += '\n' + f.name + ' → ' + d.result; out('instOut', prev); next(); });
+  };
+  let prev = '';
+  next();
+}
+apkInput.onchange = e => installFiles(e.target.files);
+['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.style.borderColor = '#3b82f6'; }));
+drop.addEventListener('dragleave', () => drop.style.borderColor = '#2e3341');
+drop.addEventListener('drop', e => { e.preventDefault(); drop.style.borderColor = '#2e3341'; installFiles(e.dataTransfer.files); });
+
+// 上传文件
+document.getElementById('upf').onchange = e => {
+  const files = Array.from(e.target.files);
+  if (!files.length) return;
+  let outTxt = '';
+  const dir = document.getElementById('remoteDir').value;
+  const step = k => {
+    if (k >= files.length) { out('pushOut', outTxt); return; }
+    const f = files[k];
+    out('pushOut', '上传 ' + f.name + ' …');
+    fetch('/api/push?' + qs({ name: f.name, path: dir }), { method: 'POST', body: f })
+      .then(r => r.json()).then(d => { outTxt += f.name + ' → ' + d.result + '\n'; step(k + 1); });
+  };
+  step(0);
+};
+
+// 导航
+document.querySelectorAll('nav a').forEach(a => a.onclick = () => {
+  document.querySelectorAll('nav a').forEach(x => x.classList.remove('on'));
+  a.classList.add('on');
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('on'));
+  document.getElementById('v-' + a.dataset.v).classList.add('on');
+  if (a.dataset.v === 'apps') loadApps();
+  if (a.dataset.v === 'shot') shot();
+});
+
+refresh();
+setInterval(refresh, 15000);
+</script>
+</body>
+</html>
