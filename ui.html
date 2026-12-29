@@ -5,74 +5,254 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>老头电视助手 · 电视/盒子管理</title>
 <style>
-:root{--bg:#14161c;--panel:#1c1f27;--panel2:#232733;--line:#2e3341;--txt:#e8ebf2;--dim:#8b95a8;--acc:#3b82f6;--ok:#22c55e;--warn:#f59e0b;--bad:#ef4444}
+:root{
+  --bg:#0d0f14;--bg2:#11141b;--panel:#171b24;--panel2:#1e232e;--line:#2b3242;
+  --txt:#e9edf6;--dim:#8b95aa;--acc:#5b8cff;--acc2:#8b5cf6;
+  --ok:#2ecc71;--warn:#f6a821;--bad:#ff5d5d;--shadow:0 8px 24px rgba(0,0,0,.35)
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.6 "Microsoft YaHei",system-ui,sans-serif}
-.top{display:flex;gap:10px;align-items:center;padding:14px 18px;background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:9;flex-wrap:wrap}
-.logo{font-weight:700;font-size:16px;margin-right:8px;letter-spacing:1px}
-input,select,textarea{background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:8px 10px;font-size:13px;outline:none;font-family:inherit}
-input:focus,textarea:focus{border-color:var(--acc)}
-button{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:8px 14px;font-size:13px;cursor:pointer;font-family:inherit}
-button:hover{filter:brightness(1.12)}
-button.ghost{background:var(--panel2);border:1px solid var(--line);color:var(--txt)}
-button.sm{padding:5px 10px;font-size:12px}
-button.bad{background:#7f1d1d;border:1px solid #991b1b}
-.wrap{display:grid;grid-template-columns:212px 1fr;gap:0;min-height:calc(100vh - 58px)}
-nav{background:var(--panel);border-right:1px solid var(--line);padding:12px 8px}
-nav b{display:block;color:var(--dim);font-size:11px;margin:12px 8px 6px;letter-spacing:1px}
-nav a{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:8px;color:var(--txt);text-decoration:none;font-size:13px;cursor:pointer}
-nav a:hover{background:var(--panel2)}
-nav a.on{background:#243044;color:#fff}
-nav a i{font-style:normal;width:16px;text-align:center;opacity:.9}
-main{padding:16px 18px 40px;overflow:auto}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
-.card h3{margin:0 0 10px;font-size:14px;color:#fff;display:flex;gap:8px;align-items:center;justify-content:space-between}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
-.kv{background:var(--panel2);border-radius:8px;padding:9px 11px}
-.kv span{display:block;color:var(--dim);font-size:11px}
-.kv b{font-weight:600;font-size:13px;word-break:break-all}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{background:#333b4d;border-radius:9px}
+::-webkit-scrollbar-thumb:hover{background:#44506a}
+::-webkit-scrollbar-track{background:transparent}
+body{
+  margin:0;color:var(--txt);
+  font:14px/1.62 "Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+  background:radial-gradient(1200px 600px at 8% -10%,#1a2340 0%,transparent 60%),
+             radial-gradient(900px 500px at 110% 0%,#2a1b3d 0%,transparent 55%),var(--bg);
+  background-attachment:fixed;min-height:100vh
+}
+/* ---------- 顶栏 ---------- */
+.top{
+  display:flex;gap:10px;align-items:center;padding:12px 18px;
+  background:rgba(20,24,32,.82);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20;flex-wrap:wrap
+}
+.logo{display:flex;align-items:center;gap:9px;font-weight:700;font-size:15px;letter-spacing:.5px;margin-right:6px}
+.logo::before{
+  content:"老";display:grid;place-items:center;width:28px;height:28px;border-radius:9px;
+  background:linear-gradient(135deg,var(--acc),var(--acc2));font-size:14px;color:#fff;
+  box-shadow:0 4px 14px rgba(91,140,255,.35)
+}
+input,select,textarea{
+  background:var(--panel2);border:1px solid var(--line);color:var(--txt);
+  border-radius:10px;padding:8px 11px;font-size:13px;outline:none;font-family:inherit;
+  transition:border-color .15s,box-shadow .15s,background .15s
+}
+input:hover,select:hover{background:#232937}
+input:focus,select:focus,textarea:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(91,140,255,.16)}
+button{
+  background:linear-gradient(135deg,var(--acc),#4a7bf5);color:#fff;border:0;border-radius:10px;
+  padding:8px 14px;font-size:13px;cursor:pointer;font-family:inherit;font-weight:500;
+  transition:transform .08s,filter .15s,box-shadow .15s;box-shadow:0 3px 10px rgba(91,140,255,.22)
+}
+button:hover{filter:brightness(1.1);box-shadow:0 5px 16px rgba(91,140,255,.32)}
+button:active{transform:translateY(1px) scale(.99)}
+button:disabled{opacity:.55;cursor:not-allowed;box-shadow:none}
+button.ghost{background:var(--panel2);border:1px solid var(--line);color:var(--txt);box-shadow:none}
+button.ghost:hover{background:#262d3c;border-color:#3a4459}
+button.sm{padding:5px 10px;font-size:12px;border-radius:8px}
+button.bad{background:linear-gradient(135deg,#e0475a,#c92a3f);box-shadow:0 3px 10px rgba(224,71,90,.25)}
+button.ghost.bad{background:#2a1418;border:1px solid #5c2530;color:#ff8b96;box-shadow:none}
+/* ---------- 布局 ---------- */
+.wrap{display:grid;grid-template-columns:214px 1fr;min-height:calc(100vh - 57px)}
+nav{background:rgba(23,27,36,.7);border-right:1px solid var(--line);padding:14px 10px}
+nav b{display:block;color:#6d7789;font-size:10.5px;margin:14px 10px 6px;letter-spacing:1.5px}
+nav a{
+  position:relative;display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;
+  color:#c3cbdb;text-decoration:none;font-size:13px;cursor:pointer;transition:background .15s,color .15s
+}
+nav a:hover{background:#1e2431;color:#fff}
+nav a.on{background:linear-gradient(90deg,rgba(91,140,255,.18),rgba(139,92,246,.10));color:#fff;font-weight:600}
+nav a.on::before{content:"";position:absolute;left:2px;top:9px;bottom:9px;width:3px;border-radius:3px;background:linear-gradient(var(--acc),var(--acc2))}
+nav a i{font-style:normal;width:18px;text-align:center;opacity:.95;font-size:13px}
+main{padding:18px 20px 48px;overflow:auto}
+.card{
+  background:linear-gradient(180deg,rgba(255,255,255,.028),transparent 120px),var(--panel);
+  border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:var(--shadow)
+}
+.card h3{margin:0 0 12px;font-size:13.5px;color:#fff;display:flex;gap:10px;align-items:center;justify-content:space-between;letter-spacing:.3px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:10px}
+.kv{background:var(--panel2);border:1px solid transparent;border-radius:11px;padding:10px 12px;transition:border-color .15s,transform .15s}
+.kv:hover{border-color:#333c50;transform:translateY(-1px)}
+.kv span{display:block;color:var(--dim);font-size:11px;letter-spacing:.4px}
+.kv b{font-weight:600;font-size:13.5px;word-break:break-all}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .tip{color:var(--dim);font-size:12px}
-pre{background:#101319;border:1px solid var(--line);border-radius:8px;padding:10px;font-size:12px;white-space:pre-wrap;max-height:240px;overflow:auto;color:#b9c4d8;margin:8px 0 0}
-.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;border:1px solid var(--line);color:var(--dim)}
-.pill.on{color:var(--ok);border-color:#14532d;background:#0d2a1a}
-.pill.off{color:var(--bad);border-color:#7f1d1d;background:#2a0d0d}
-.pad{display:grid;grid-template-columns:repeat(3,72px);gap:8px;justify-content:center;margin:6px 0 10px}
-.pad button{height:56px;background:var(--panel2);border:1px solid var(--line);color:var(--txt);font-size:13px}
-.pad button.ok{background:#1e3a5f;border-color:#2b4f80}
-.keys{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-.keys button{background:var(--panel2);border:1px solid var(--line);color:var(--txt);padding:9px 12px}
-#shot{max-width:100%;border-radius:10px;border:1px solid var(--line);display:block}
-.apps{max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:10px}
-.app{display:flex;align-items:center;gap:10px;padding:8px 11px;border-bottom:1px solid var(--line);font-size:12.5px}
+pre{
+  background:#0b0e14;border:1px solid var(--line);border-radius:11px;padding:11px 13px;font-size:12px;
+  white-space:pre-wrap;max-height:260px;overflow:auto;color:#b9c6dd;margin:8px 0 0;
+  font-family:Consolas,"Courier New",monospace;line-height:1.55
+}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:11.5px;border:1px solid var(--line);color:var(--dim);background:#1b202b}
+.pill.on{color:#7ff0b0;border-color:#1c5137;background:rgba(46,204,113,.10)}
+.pill.on::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.pill.off{color:#ff9a9a;border-color:#5a232a;background:rgba(255,93,93,.10)}
+.pill.off::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--bad)}
+.pad{display:grid;grid-template-columns:repeat(3,76px);gap:9px;justify-content:center;margin:8px 0 14px}
+.pad button{height:58px;background:var(--panel2);border:1px solid var(--line);color:var(--txt);font-size:14px;box-shadow:none;border-radius:12px}
+.pad button:hover{background:#2a3243;border-color:#3d4a63}
+.pad button.ok{background:linear-gradient(135deg,var(--acc),var(--acc2));border:0;color:#fff;font-weight:600;box-shadow:0 4px 16px rgba(91,140,255,.3)}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.keys button{padding:9px 2px;white-space:nowrap;font-size:12.5px}
+#v-remote .two{grid-template-columns:.92fr 1.08fr}
+#v-remote .row{flex-wrap:nowrap}
+.hint{color:var(--dim);font-size:12px;line-height:1.7;margin:0}
+.keys button{background:var(--panel2);border:1px solid var(--line);color:var(--txt);padding:9px 13px;box-shadow:none;border-radius:10px}
+.keys button:hover{background:#2a3243;border-color:#3d4a63}
+#shot{max-width:100%;border-radius:12px;border:1px solid var(--line);display:block;background:#0b0e14;min-height:60px}
+/* ---------- 应用列表 ---------- */
+.apps{max-height:400px;overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--bg2)}
+.app{display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid #232936;font-size:12.5px;transition:background .12s}
 .app:last-child{border-bottom:0}
-.app code{color:#9fb0c9;flex:1;word-break:break-all;font-size:12px}
+.app:hover{background:#1b2130}
+.app.sysrow{opacity:.92}
+.app code{color:#8fa2bf;flex:1;word-break:break-all;font-size:11.5px;font-family:Consolas,monospace}
+.ico-wrap{position:relative;width:34px;height:34px;flex:0 0 34px}
+.ico{width:34px;height:34px;border-radius:9px;object-fit:contain;background:#202634;display:block}
+.ico-fb{
+  position:absolute;inset:0;display:none;place-items:center;border-radius:9px;font-size:15px;font-weight:700;color:#fff;
+  letter-spacing:0
+}
+.ico-wrap.failed .ico{display:none}
+.ico-wrap.failed .ico-fb{display:grid}
+.app b{font-weight:600;font-size:13px}
+.app .acts{display:flex;gap:6px;opacity:.55;transition:opacity .15s}
+.app:hover .acts{opacity:1}
+/* ---------- toast ---------- */
+#toasts{position:fixed;right:18px;bottom:18px;display:flex;flex-direction:column;gap:8px;z-index:99;pointer-events:none}
+.toast{
+  min-width:200px;max-width:380px;padding:10px 14px;border-radius:11px;font-size:12.5px;
+  background:rgba(28,33,44,.96);border:1px solid var(--line);color:var(--txt);box-shadow:var(--shadow);
+  animation:tin .18s ease-out;border-left:3px solid var(--acc)
+}
+.toast.ok{border-left-color:var(--ok)}
+.toast.err{border-left-color:var(--bad)}
+.toast.warn{border-left-color:var(--warn)}
+@keyframes tin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .hide{display:none!important}
-.view{display:none}
+.view{display:none;animation:fade .18s ease-out}
 .view.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+/* ---------- 仪表台 ---------- */
+.hero{position:relative;overflow:hidden;padding:18px 20px;display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.hero::after{content:"";position:absolute;right:-70px;top:-90px;width:280px;height:280px;border-radius:50%;
+  background:radial-gradient(circle,rgba(91,140,255,.30),transparent 66%);pointer-events:none}
+.hero-l{display:flex;gap:14px;align-items:center;min-width:250px;position:relative;z-index:1}
+.avatar{width:56px;height:56px;border-radius:17px;display:grid;place-items:center;font-size:23px;font-weight:700;color:#fff;
+  background:linear-gradient(135deg,var(--acc),var(--acc2));box-shadow:0 10px 24px rgba(91,140,255,.36)}
+.hero h2{margin:0 0 5px;font-size:17px;letter-spacing:.3px}
+.hero .meta{color:var(--dim);font-size:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.hero-r{display:flex;gap:9px;flex-wrap:wrap;position:relative;z-index:1}
+.stat{background:rgba(30,35,46,.7);border:1px solid var(--line);border-radius:12px;padding:8px 13px;min-width:96px}
+.stat span{display:block;color:var(--dim);font-size:11px;letter-spacing:.3px}
+.stat b{font-size:15.5px;font-weight:700;letter-spacing:.3px}
+.stat.hot{background:rgba(255,93,93,.12);border-color:rgba(255,93,93,.45)}
+.stat.hot b{color:#ff6b6b}
+.stat b em{font-style:normal;font-size:11px;color:var(--dim);font-weight:400;margin-left:2px}
+.dash{display:grid;grid-template-columns:repeat(auto-fit,minmax(206px,1fr));gap:14px;align-items:start}
+.ring-card{display:flex;flex-direction:column;align-items:center;gap:2px;margin:0}
+.ring-card .sec-h{align-self:stretch}
+.ring{position:relative;width:124px;height:124px;display:grid;place-items:center;margin:6px 0 8px}
+.ring svg{width:124px;height:124px;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:9}
+.ring .rg{stroke:#242b39}
+.ring .rv{stroke-linecap:round;transition:stroke-dashoffset .7s cubic-bezier(.4,0,.2,1)}
+.ring-tx{position:absolute;inset:0;display:grid;place-items:center;line-height:1}
+.ring-tx b{font-size:22px;font-weight:700}
+.ring-sub{color:var(--dim);font-size:11.5px;text-align:center}
+.sec-h{display:flex;align-items:center;gap:8px;margin:0 0 11px;font-size:13.5px;font-weight:600;color:#fff}
+.sec-h::before{content:"";width:3px;height:14px;border-radius:3px;background:linear-gradient(var(--acc),var(--acc2))}
+.sec-h .rt{margin-left:auto;display:flex;gap:6px}
+.qa{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:9px}
+.qa button{display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center;height:74px;
+  background:var(--panel2);border:1px solid var(--line);color:var(--txt);box-shadow:none;font-weight:500}
+.qa button:hover{background:#252c3a;border-color:#3d4a63;transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,.28)}
+.qa button i{font-style:normal;font-size:17px;opacity:.92}
+.thumb{border-radius:12px;border:1px solid var(--line);width:100%;max-width:560px;display:block;background:#0b0e14}
+.thumb-box{position:relative;border-radius:12px;overflow:hidden}
+.thumb-box img.thumb{max-width:100%;display:none}
+.thumb-box img.thumb.on{display:block}
+.thumb-ph{display:grid;place-items:center;height:190px;color:var(--dim);font-size:12.5px;border:1px dashed var(--line);border-radius:12px;background:#0b0e14}
+.thumb-ph.hide{display:none}
+.live-box{position:relative;border-radius:14px;overflow:hidden;background:#06080c;border:1px solid var(--line);aspect-ratio:16/9;display:grid;place-items:center}
+.live-box img{width:100%;height:100%;object-fit:contain;display:none;background:#06080c}
+.live-canvas{width:100%;height:100%;object-fit:contain;display:none;background:#06080c}
+.live-canvas.on{display:block}
+.live-box img.on{display:block}
+.live-ph{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--dim);font-size:13px;line-height:1.7;padding:16px}
+.live-ph.hide{display:none}
+.live-bar{display:flex;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap}
+.live-keys{display:flex;gap:6px;flex-wrap:wrap}
+.live-keys button{padding:8px 12px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--txt);font-size:13px;cursor:pointer}
+.live-keys button.ok{background:linear-gradient(135deg,var(--acc),var(--acc2));border:0;color:#fff;font-weight:600}
+.live-stat{margin-left:auto;font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums}
+.live-box:fullscreen{aspect-ratio:auto;border:0}
+.pad button,.keys button{transition:background .12s,transform .06s}
+.pad button:active,.keys button:active{transform:scale(.95);background:#31394c}
+.pg{height:8px;border-radius:6px;background:var(--panel2);border:1px solid var(--line);overflow:hidden;margin:10px 0}
+.pg i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .25s}
+.mini{display:grid;grid-template-columns:1fr;gap:0}
+.mini div{display:flex;align-items:center;justify-content:space-between;gap:10px;background:transparent;border-radius:0;padding:7px 2px;border-bottom:1px dashed var(--line)}
+.mini div:last-child{border-bottom:0}
+.mini span{display:block;color:var(--dim);font-size:11px;letter-spacing:.3px;white-space:nowrap;flex:none}
+.mini b{font-size:12px;text-align:right;word-break:break-all;font-variant-numeric:tabular-nums}
+.two{display:grid;grid-template-columns:1.12fr .88fr;gap:14px;align-items:start}
+.two .card{margin-bottom:14px}
+@media(max-width:820px){.two{grid-template-columns:1fr}}
+@media(max-width:900px){
+  .wrap{grid-template-columns:1fr}
+  nav{display:flex;overflow:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px;gap:4px}
+  nav b{display:none}
+  nav a{white-space:nowrap;padding:8px 12px}
+  nav a.on::before{display:none}
+  .app .acts{opacity:1}
+}
+@media(max-width:520px){
+  .top{padding:10px 12px;gap:7px}
+  #ip{width:100%!important}
+  #port{width:70px!important}
+  main{padding:12px 12px 40px}
+  .pad{grid-template-columns:repeat(3,74px);gap:7px}
+  .pad button{height:52px;font-size:15px}
+  .keys{grid-template-columns:repeat(2,1fr);gap:7px}
+  .keys button{padding:12px 4px;font-size:13px}
+  .dash{grid-template-columns:1fr}
+  #v-remote .two{grid-template-columns:1fr}
+  #v-remote .row{flex-wrap:wrap}
+  .thumb-ph{height:150px}
+  .hero{padding:14px}
+  .stat b{font-size:16px}
+}
 </style>
 </head>
 <body>
 
 <div class="top">
   <div class="logo">老头电视助手</div>
-  <input id="ip" placeholder="设备 IP，如 192.168.5.3" style="width:200px" value="192.168.5.3">
+  <input id="ip" placeholder="设备 IP，如 192.168.5.14" style="width:200px" value="192.168.5.14">
   <input id="port" placeholder="端口" style="width:76px" value="5555">
   <button onclick="connectDev()">连接</button>
+  <button class="ghost" onclick="disconnectDev()">断开</button>
   <button class="ghost" onclick="refresh()">刷新设备</button>
+  <button class="ghost" onclick="scanLan()" id="scanBtn">扫描局域网</button>
   <select id="serial" style="min-width:190px" onchange="switchDev()"></select>
   <span id="state" class="pill">未连接</span>
+  <button class="ghost" id="lanBtn" onclick="copyLan()" title="手机/平板访问地址">📱 手机访问</button>
   <span class="tip" id="adbTip"></span>
 </div>
 
 <div class="wrap">
   <nav>
+    <b>总览</b>
+    <a class="on" data-v="dash"><i>◆</i>仪表台</a>
     <b>设备</b>
-    <a class="on" data-v="home"><i>▣</i>设备信息</a>
+    <a data-v="home"><i>▣</i>设备详情</a>
     <a data-v="apps"><i>▤</i>应用管理</a>
     <a data-v="install"><i>＋</i>安装 APK</a>
     <b>操作</b>
     <a data-v="remote"><i>◉</i>虚拟遥控</a>
+    <a data-v="live"><i>▶</i>实时投屏</a>
     <a data-v="shot"><i>◫</i>远程截图</a>
     <a data-v="files"><i>⇅</i>文件传输</a>
     <b>高级</b>
@@ -81,8 +261,67 @@ pre{background:#101319;border:1px solid var(--line);border-radius:8px;padding:10
   </nav>
 
   <main>
+    <!-- 仪表台 -->
+    <section class="view on" id="v-dash">
+      <div class="card hero">
+        <div class="hero-l">
+          <div class="avatar" id="heroAvatar">电</div>
+          <div>
+            <h2 id="heroName">等待连接设备</h2>
+            <div class="meta">
+              <span class="pill" id="heroPill">未连接</span>
+              <span id="heroFg">前台：—</span>
+              <span id="heroIp">—</span>
+            </div>
+          </div>
+        </div>
+        <div class="hero-r" id="heroStats"></div>
+      </div>
+
+      <div class="dash">
+        <div class="card ring-card">
+          <div class="sec-h">运行内存</div>
+          <div class="ring"><div id="memSvg"></div><div class="ring-tx"><b id="memPct">--</b></div></div>
+          <div class="ring-sub" id="memTx">等待数据</div>
+        </div>
+        <div class="card ring-card">
+          <div class="sec-h">存储空间</div>
+          <div class="ring"><div id="diskSvg"></div><div class="ring-tx"><b id="diskPct">--</b></div></div>
+          <div class="ring-sub" id="diskTx">等待数据</div>
+        </div>
+        <div class="card">
+          <div class="sec-h">系统概况</div>
+          <div class="mini" id="sysMini"></div>
+        </div>
+      </div>
+
+      <div class="two">
+        <div class="card">
+          <div class="sec-h">快捷操作</div>
+          <div class="qa">
+            <button onclick="key('home')"><i>⌂</i>回到桌面</button>
+            <button onclick="openScrcpy()"><i>▣</i>打开投屏</button>
+            <button onclick="dashShot()"><i>◫</i>抓取画面</button>
+            <button onclick="optimize()"><i>✦</i>清理缓存</button>
+            <button onclick="cleanup()"><i>🧹</i>一键瘦身</button>
+            <button onclick="scanLan()"><i>⌕</i>扫描设备</button>
+            <button onclick="nav('apps')"><i>▤</i>应用管理</button>
+            <button onclick="askReboot()"><i>⟳</i>重启设备</button>
+            <button onclick="nav('shell')"><i>&gt;_</i>ADB 命令</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="sec-h">实时画面
+            <span class="rt"><button class="ghost sm" onclick="dashShot()">刷新画面</button></span>
+          </div>
+          <img class="thumb" id="dashShotImg" alt="点「刷新画面」抓一张" src="">
+        </div>
+      </div>
+    </section>
+
     <!-- 设备信息 -->
-    <section class="view on" id="v-home">
+    <section class="view" id="v-home">
       <div class="card">
         <h3>设备信息 <button class="ghost sm" onclick="loadInfo()">重新读取</button></h3>
         <div class="grid" id="info"></div>
@@ -91,7 +330,8 @@ pre{background:#101319;border:1px solid var(--line);border-radius:8px;padding:10
         <h3>快捷操作</h3>
         <div class="row">
           <button onclick="key('home')">回到桌面</button>
-          <button class="ghost" onclick="api('/api/scrcpy',{})">打开投屏(QtScrcpy)</button>
+          <button onclick="nav('live')">▶ 实时投屏</button>
+          <button class="ghost" onclick="api('/api/scrcpy',{})">打开外部投屏(QtScrcpy)</button>
           <button class="ghost" onclick="optimize()">清理缓存</button>
           <button class="ghost" onclick="shellRun('reboot')">重启设备</button>
         </div>
@@ -112,7 +352,25 @@ pre{background:#101319;border:1px solid var(--line);border-radius:8px;padding:10
             <button class="ghost sm" onclick="loadApps()">刷新列表</button>
           </span>
         </h3>
-        <div class="apps" id="appList"><div class="app"><code>点击刷新列表加载</code></div></div>
+        <div class="row" style="margin-bottom:10px">
+          <input id="appSearch" placeholder="搜索名称或包名…" style="flex:1;min-width:200px" oninput="renderApps()">
+          <select id="appSort" onchange="renderApps()">
+            <option value="name">按名称</option>
+            <option value="pkg">按包名</option>
+            <option value="ver">按版本</option>
+          </select>
+          <span class="tip" id="appCount"></span>
+          <button class="sm ghost" id="fixIconBtn" onclick="fixIcons()" disabled>补全图标</button>
+          <button class="sm ghost" onclick="cleanup()">🧹 一键瘦身</button>
+          <button class="sm bad" onclick="batchUninstall()">批量卸载</button>
+          <button class="sm" onclick="backupAll()" id="bkBtn">💾 全部备份到电脑</button>
+        </div>
+        <div class="pg hide" id="bkPgWrap"><i id="bkPg"></i></div>
+        <div class="row hide" id="bkRow" style="margin-bottom:8px">
+          <span class="tip" id="bkTip"></span>
+          <button class="sm ghost" onclick="openBackupDir()">打开备份文件夹</button>
+        </div>
+        <div class="apps" id="appList"><div class="app"><code>点击"刷新列表"加载</code></div></div>
         <pre id="appOut" class="hide"></pre>
       </div>
     </section>
@@ -126,33 +384,93 @@ pre{background:#101319;border:1px solid var(--line);border-radius:8px;padding:10
           把 APK 拖到这里，或 <button class="sm" onclick="document.getElementById('apk').click()">选择文件</button>
           <input id="apk" type="file" accept=".apk" multiple class="hide">
         </div>
+        <div class="pg hide" id="instPgWrap"><i id="instPg"></i></div>
         <pre id="instOut">等待安装…</pre>
       </div>
     </section>
 
     <!-- 遥控 -->
     <section class="view" id="v-remote">
+      <div class="two">
+        <div class="card">
+          <h3>虚拟遥控</h3>
+          <div class="pad">
+            <span></span><button onclick="key('up')">▲</button><span></span>
+            <button onclick="key('left')">◀</button><button class="ok" onclick="key('center')">确定</button><button onclick="key('right')">▶</button>
+            <span></span><button onclick="key('down')">▼</button><span></span>
+          </div>
+          <div class="keys">
+            <button onclick="key('back')">返回</button>
+            <button onclick="key('home')">主页</button>
+            <button onclick="key('menu')">菜单</button>
+            <button onclick="key('volup')">音量+</button>
+            <button onclick="key('voldown')">音量−</button>
+            <button onclick="key('play')">播放/暂停</button>
+            <button onclick="key('power')">电源</button>
+          </div>
+          <div class="row" style="margin-top:12px">
+            <input id="txt" placeholder="发文字到电视" style="flex:1;min-width:0">
+            <button onclick="sendText()" style="white-space:nowrap">发送文字</button>
+            <button class="ghost" onclick="key('del')" style="white-space:nowrap">删除</button>
+          </div>
+          <p class="hint" style="margin-top:10px">电脑键盘也能用：↑↓←→ 方向、Enter 确定、Backspace 返回、Esc 菜单、空格 播放/暂停</p>
+        </div>
+        <div class="card">
+          <div class="sec-h">实时画面
+            <span style="margin-left:auto;display:flex;align-items:center;gap:10px">
+              <label style="font-size:12px;color:var(--dim);display:flex;align-items:center;gap:5px">
+                <input type="checkbox" id="remAuto" checked> 按键后自动刷新
+              </label>
+              <button class="ghost" onclick="remShot()">刷新</button>
+            </span>
+          </div>
+          <div class="thumb-box">
+            <img id="remShot" class="thumb" alt="实时画面">
+            <div class="thumb-ph" id="remShotPh">点一下「刷新」看眼电视</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 实时投屏（页面内嵌取景） -->
+    <section class="view" id="v-live">
       <div class="card">
-        <h3>虚拟遥控</h3>
-        <div class="pad">
-          <span></span><button onclick="key('up')">▲</button><span></span>
-          <button onclick="key('left')">◀</button><button class="ok" onclick="key('center')">确定</button><button onclick="key('right')">▶</button>
-          <span></span><button onclick="key('down')">▼</button><span></span>
+        <div class="sec-h">实时投屏
+          <span style="margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <select id="liveIv" class="sm" style="width:auto">
+              <option value="1000" selected>连拍 1 秒（推荐）</option>
+              <option value="1600">1.6 秒</option>
+              <option value="2600">2.6 秒（省资源）</option>
+            </select>
+            <select id="liveQ" class="sm" style="width:auto">
+              <option value="85">清晰</option>
+              <option value="72" selected>标准</option>
+              <option value="55">省流</option>
+            </select>
+            <button id="liveBtn" onclick="liveToggle()">▶ 开始取景</button>
+            <button id="vidBtn" onclick="vidToggle()">🎬 流畅模式</button>
+            <button class="ghost" onclick="liveFull()">全屏</button>
+          </span>
         </div>
-        <div class="keys">
-          <button onclick="key('back')">返回</button>
-          <button onclick="key('home')">主页</button>
-          <button onclick="key('menu')">菜单</button>
-          <button onclick="key('volup')">音量+</button>
-          <button onclick="key('voldown')">音量−</button>
-          <button onclick="key('play')">播放/暂停</button>
-          <button onclick="key('power')">电源</button>
+        <div id="liveBox" class="live-box">
+          <img id="liveImg" alt="实时画面">
+          <canvas id="liveCanvas" class="live-canvas"></canvas>
+          <div class="live-ph" id="livePh">点「开始取景」把电视画面嵌到这里<br><span style="font-size:12px">这台盒子截屏一次约 1 秒，所以约 1 秒一帧；想要 20–30 帧的连续视频得另走视频流</span></div>
         </div>
-        <div class="row" style="margin-top:12px">
-          <input id="txt" placeholder="输入文字发送到电视的输入框" style="flex:1;min-width:220px">
-          <button onclick="sendText()">发送文字</button>
-          <button class="ghost" onclick="key('del')">删除</button>
+        <div class="live-bar">
+          <div class="live-keys">
+            <button onclick="key('up')">▲</button>
+            <button onclick="key('left')">◀</button>
+            <button class="ok" onclick="key('center')">确定</button>
+            <button onclick="key('right')">▶</button>
+            <button onclick="key('down')">▼</button>
+            <button onclick="key('back')">返回</button>
+            <button onclick="key('home')">主页</button>
+            <button onclick="key('menu')">菜单</button>
+          </div>
+          <div class="live-stat" id="liveStat">未开始</div>
         </div>
+        <p class="hint">边看边按即可；要连续快按去「虚拟遥控」，要一整张干净截图去「远程截图」。</p>
       </div>
     </section>
 
@@ -218,8 +536,21 @@ pre{background:#101319;border:1px solid var(--line);border-radius:8px;padding:10
   </main>
 </div>
 
+<div id="toasts"></div>
+
 <script>
 let S = { serial: "" };
+
+/* ---------- 轻提示 ---------- */
+function toast(msg, type) {
+  const box = document.getElementById('toasts');
+  const el = document.createElement('div');
+  el.className = 'toast ' + (type || '');
+  el.textContent = msg;
+  box.appendChild(el);
+  setTimeout(() => { el.style.transition = 'opacity .25s'; el.style.opacity = '0'; setTimeout(() => el.remove(), 260); }, type === 'err' ? 4200 : 2400);
+}
+function fail(e) { toast('操作失败：' + (e && e.message ? e.message : e), 'err'); }
 
 function api(path, opt) {
   return fetch(path, Object.assign({ headers: { 'Content-Type': 'application/octet-stream' } }, opt || {}))
@@ -247,7 +578,10 @@ function refresh() {
     });
     S.serial = d.serial || ''; sel.value = S.serial;
     setState();
-    if (S.serial) loadInfo();
+    if (S.serial) { loadInfo(); loadStats(); } else { INFO = {}; STATS = {}; renderDash(); }
+  }).catch(() => {
+    document.getElementById('state').className = 'pill off';
+    document.getElementById('state').textContent = '服务未响应';
   });
 }
 function setState() {
@@ -256,59 +590,540 @@ function setState() {
   el.textContent = S.serial ? '已连接 ' + S.serial : '未连接';
 }
 function switchDev() { S.serial = document.getElementById('serial').value; setState(); }
+function scanLan() {
+  const b = document.getElementById('scanBtn');
+  b.disabled = true; b.textContent = '扫描中…';
+  out('homeOut', '正在扫描局域网 5555 端口…（约 3 秒）');
+  api('/api/scan?' + qs()).then(d => {
+    b.disabled = false; b.textContent = '扫描局域网';
+    const f = d.found || [];
+    out('homeOut', f.length ? ('发现 ' + f.length + ' 台并已连接：\n' + f.map(x => x.ip).join('\n')) : '没扫到开了 5555 的设备（检查盒子是否开网络调试）');
+    refresh();
+  }).catch(e => { b.disabled = false; b.textContent = '扫描局域网'; out('homeOut', '扫描失败：' + e); });
+}
 function connectDev() {
   const ip = document.getElementById('ip').value.trim(), port = document.getElementById('port').value.trim() || '5555';
+  if (!ip) { toast('先填设备 IP，例如 192.168.5.14', 'warn'); return; }
   out('homeOut', '正在连接 ' + ip + ':' + port + ' …');
-  api('/api/connect?' + qs({ ip, port }), { method: 'POST' }).then(d => refresh());
+  toast('正在连接 ' + ip + ':' + port + ' …');
+  api('/api/connect?' + qs({ ip, port }), { method: 'POST' })
+    .then(d => { const r = (d && d.result) || ''; refresh(); if (/connected|already/i.test(r)) toast('连接成功', 'ok'); else toast(r.split('\n')[0] || '已发送连接请求', 'warn'); })
+    .catch(fail);
+}
+function disconnectDev() {
+  const ip = document.getElementById('ip').value.trim() || (S.serial || '').split(':')[0];
+  if (!ip) return;
+  api('/api/disconnect?' + qs({ ip }), { method: 'POST' })
+    .then(d => { out('homeOut', '已断开 ' + ip); toast('已断开 ' + ip, 'ok'); refresh(); })
+    .catch(fail);
 }
 function loadInfo() {
-  if (!S.serial) { out('info', '没有设备，先在顶部填 IP 点连接'); return; }
+  if (!S.serial) { document.getElementById('info').innerHTML = '<div class="kv"><span>提示</span><b>先在顶部填 IP 点「连接」</b></div>'; INFO = {}; renderDash(); return; }
   api('/api/info?' + qs()).then(g => {
+    INFO = g || {};
     const map = [['型号', g.model], ['品牌', g.brand], ['Android', g.android + ' (API ' + g.sdk + ')'],
       ['CPU 架构', g.abi], ['序列号', g.serial], ['分辨率', g.size], ['内存', g.ram ? g.ram + ' GB' : ''],
       ['存储', g.storage], ['网络', g.ip]];
     document.getElementById('info').innerHTML = map.map(([k, v]) =>
       '<div class="kv"><span>' + k + '</span><b>' + (v || '—') + '</b></div>').join('');
-  });
+    renderDash();
+  }).catch(e => toast('读取设备信息失败：' + e, 'err'));
+}
+let APPS = [];
+let FIX = { on: false, i: 0, ok: 0, fail: 0 };
+let INFO = {}, STATS = {};
+
+/* ---------- 仪表台 ---------- */
+function ringSvg(pct, color) {
+  const r = 34, c = 2 * Math.PI * r;
+  const off = c * (1 - Math.min(100, Math.max(0, pct || 0)) / 100);
+  return '<svg viewBox="0 0 80 80"><circle class="rg" cx="40" cy="40" r="' + r + '"></circle>' +
+    '<circle class="rv" cx="40" cy="40" r="' + r + '" stroke="' + color + '" stroke-dasharray="' +
+    c.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '"></circle></svg>';
+}
+function colorOf(pct) { return pct >= 85 ? '#ff5d5d' : pct >= 65 ? '#f6a821' : '#2ecc71'; }
+function fmtUp(sec) {
+  if (!sec && sec !== 0) return '—';
+  const d = Math.floor(sec / 86400), h = Math.floor(sec % 86400 / 3600), m = Math.floor(sec % 3600 / 60);
+  if (d) return d + ' 天 ' + h + ' 小时';
+  if (h) return h + ' 小时 ' + m + ' 分';
+  return m + ' 分钟';
+}
+function dashShot() {
+  if (!S.serial) { toast('先连接设备', 'warn'); return; }
+  toast('正在抓画面…');
+  const img = document.getElementById('dashShotImg');
+  img.onerror = () => toast('抓画面失败（设备离线？）', 'err');
+  img.onload = () => toast('画面已更新', 'ok');
+  img.src = '/api/screenshot?' + qs({ t: Date.now() });
+}
+function openScrcpy() {
+  api('/api/scrcpy', {}).then(() => toast('已打开投屏窗口', 'ok')).catch(fail);
+}
+function askReboot() {
+  if (!S.serial) { toast('先连接设备', 'warn'); return; }
+  if (!confirm('确定重启设备 ' + S.serial + ' ？重启过程电视会黑屏约 1 分钟。')) return;
+  shellRun('reboot');
+  toast('重启指令已发送', 'warn');
+}
+function renderDash() {
+  const s = STATS || {}, g = INFO || {};
+  // 顶部
+  document.getElementById('heroName').textContent = g.model ? ((g.brand ? g.brand + ' · ' : '') + g.model) : '等待连接设备';
+  document.getElementById('heroAvatar').textContent = (g.brand || g.model || '电').replace(/\s/g, '').charAt(0) || '电';
+  const pill = document.getElementById('heroPill');
+  pill.className = 'pill ' + (S.serial ? 'on' : 'off');
+  pill.textContent = S.serial ? '已连接' : '未连接';
+  document.getElementById('heroFg').textContent = '前台：' + (s.foregroundName || s.foreground || '—');
+  document.getElementById('heroIp').textContent = g.ip || '—';
+  const tiles = [
+    ['运行时长', fmtUp(s.uptimeSec), ''],
+    ['温度', s.tempC ? s.tempC : '—', s.tempC ? '°C' : ''],
+    ['第三方应用', s.thirdApps === undefined ? '—' : s.thirdApps, '个'],
+    ['负载(1m)', s.load1 === undefined ? '—' : s.load1.toFixed(2), '']
+  ];
+  const hsEl = document.getElementById('heroStats');
+  hsEl.innerHTML = tiles.map(([k, v, u]) =>
+    '<div class="stat"><span>' + k + '</span><b>' + v + (u ? '<em>' + u + '</em>' : '') + '</b></div>').join('');
+  if (s.tempC && s.tempC >= 65) { const hot = hsEl.children[1]; if (hot) hot.classList.add('hot'); }
+  // 内存
+  if (s.memPct !== undefined) {
+    document.getElementById('memSvg').innerHTML = ringSvg(s.memPct, colorOf(s.memPct));
+    document.getElementById('memPct').textContent = s.memPct + '%';
+    document.getElementById('memTx').textContent = '已用 ' + s.memUsedMB + ' / ' + s.memTotalMB + ' MB';
+  }
+  // 存储
+  if (s.diskPct !== undefined) {
+    document.getElementById('diskSvg').innerHTML = ringSvg(s.diskPct, colorOf(s.diskPct));
+    document.getElementById('diskPct').textContent = s.diskPct + '%';
+    document.getElementById('diskTx').textContent = '已用 ' + s.diskUsedGB + ' / ' + s.diskTotalGB + ' GB';
+  }
+  // 系统概况
+  const mini = [
+    ['Android', g.android ? g.android + ' (API ' + g.sdk + ')' : '—'],
+    ['CPU 架构', g.abi || '—'],
+    ['分辨率', g.size || '—'],
+    ['可用内存', s.memTotalMB ? (s.memTotalMB - s.memUsedMB) + ' / ' + s.memTotalMB + ' MB' : '—'],
+    ['系统应用', s.sysApps === undefined ? '—' : s.sysApps + ' 个'],
+    ['设备地址', S.serial || '—']
+  ];
+  document.getElementById('sysMini').innerHTML = mini.map(([k, v]) =>
+    '<div><span>' + k + '</span><b>' + v + '</b></div>').join('');
+}
+let STATS_AUTO_SHOT = false;
+function loadStats() {
+  if (!S.serial) { STATS = {}; renderDash(); return; }
+  api('/api/stats?' + qs()).then(d => {
+    if (d && d.ok) {
+      STATS = d; renderDash();
+      if (!STATS_AUTO_SHOT) { STATS_AUTO_SHOT = true; dashShot(); }
+    } else if (d && d.err) { toast('读取状态失败：' + d.err, 'err'); }
+  }).catch(() => {});
 }
 function loadApps() {
   if (!S.serial) return alert('先连接设备');
   out('appOut', '正在读取应用列表…');
+  document.getElementById('appList').innerHTML = '<div class="app"><code>读取中…</code></div>';
   api('/api/apps?' + qs({ kind: document.getElementById('kind').value })).then(d => {
     document.getElementById('appOut').classList.add('hide');
-    const box = document.getElementById('appList');
-    box.innerHTML = d.apps.map(pkg =>
-      '<div class="app"><code>' + pkg + '</code>' +
-      '<button class="sm ghost" onclick="appAct(\'' + pkg + '\',\'stop\')">强停</button>' +
-      '<button class="sm ghost" onclick="appAct(\'' + pkg + '\',\'clear\')">清数据</button>' +
-      '<button class="sm ghost" onclick="appAct(\'' + pkg + '\',\'disable\')">禁用</button>' +
-      '<button class="sm ghost" onclick="appAct(\'' + pkg + '\',\'enable\')">启用</button>' +
-      '<button class="sm bad" onclick="appAct(\'' + pkg + '\',\'uninstall\')">卸载</button></div>').join('') ||
-      '<div class="app"><code>没有应用</code></div>';
-  });
+    APPS = (d.apps || []).map(a => typeof a === 'string' ? { pkg: a, name: a, ver: '', sys: false } : a);
+    renderApps();
+  }).catch(e => out('appOut', '读取失败：' + e));
+}
+function renderApps() {
+  const box = document.getElementById('appList');
+  const kw = (document.getElementById('appSearch').value || '').toLowerCase().trim();
+  const sort = document.getElementById('appSort').value;
+  let list = APPS.filter(a => !kw || a.name.toLowerCase().includes(kw) || a.pkg.toLowerCase().includes(kw));
+  list.sort((x, y) => String(x[sort] || '').localeCompare(String(y[sort] || ''), 'zh'));
+  document.getElementById('appCount').textContent = '共 ' + APPS.length + ' 个 / 当前 ' + list.length + ' 个';
+  const miss = APPS.filter(a => a.icon === false).length;
+  const fb = document.getElementById('fixIconBtn');
+  if (fb) { fb.textContent = miss ? '补全图标 (' + miss + ')' : '图标已齐'; fb.disabled = !miss; }
+  box.innerHTML = list.map((a, i) => {
+    const badge = a.sys ? '<span class="pill off" style="font-size:10px;padding:1px 6px;gap:4px">系统</span>' : '';
+    return '<div class="app' + (a.sys ? ' sysrow' : '') + '">' +
+      '<input type="checkbox" class="sel" data-pkg="' + a.pkg + '" style="width:15px;height:15px;accent-color:#5b8cff">' +
+      icoHtml(a) +
+      '<b style="min-width:130px">' + a.name + '</b>' + badge +
+      '<code>' + a.pkg + '</code>' +
+      '<span style="color:#8b96a8;font-size:11.5px;min-width:58px;text-align:right">' + (a.ver || '—') + '</span>' +
+      '<span class="acts">' +
+      '<button class="sm" onclick="appStart(\'' + a.pkg + '\')">启动</button>' +
+      '<button class="sm ghost" onclick="appExport(\'' + a.pkg + '\')">导出</button>' +
+      '<button class="sm ghost" onclick="appAct(\'' + a.pkg + '\',\'stop\')">强停</button>' +
+      '<button class="sm ghost" onclick="appAct(\'' + a.pkg + '\',\'clear\')">清数据</button>' +
+      '<button class="sm ghost bad" onclick="appAct(\'' + a.pkg + '\',\'uninstall\')">卸载</button>' +
+      '</span></div>';
+  }).join('') || '<div class="app"><code>没有匹配的应用</code></div>';
+}
+function colorFor(s) {  let h = 0;
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 360;
+  return 'linear-gradient(135deg,hsl(' + h + ',62%,48%),hsl(' + ((h + 42) % 360) + ',64%,40%))';
+}
+function icoHtml(a) {
+  const ch = (a.name || a.pkg || '?').replace(/[·\s]/g, '').charAt(0) || '?';
+  return '<span class="ico-wrap"><img class="ico" loading="lazy" src="/api/icon?' + qs({ pkg: a.pkg }) + '"' +
+    ' onerror="this.parentNode.classList.add(\'failed\')">' +
+    '<span class="ico-fb" style="background:' + colorFor(a.pkg) + '">' + ch.toUpperCase() + '</span></span>';
+}
+function appStart(pkg) {
+  toast('正在启动 ' + pkg + ' …');
+  api('/api/app_start?' + qs({ pkg }), { method: 'POST' })
+    .then(d => {
+      const r = String(d.result || '');
+      if (/失败|Failure|not found|Exception/i.test(r)) { toast(r.split('\n')[0], 'err'); }
+      else { toast(r.split('\n')[0] || ('已启动 ' + pkg), 'ok'); }
+      out('appOut', '启动 ' + pkg + '\n' + r);
+    }).catch(fail);
+}
+function appExport(pkg) {
+  toast('开始导出 ' + pkg + ' …');
+  window.location = '/api/export_apk?' + qs({ pkg });
+}
+function batchUninstall() {
+  const pkgs = Array.from(document.querySelectorAll('#appList input.sel:checked')).map(x => x.dataset.pkg);
+  if (!pkgs.length) { toast('先在列表里勾选要卸载的应用', 'warn'); return; }
+  if (!confirm('确定卸载这 ' + pkgs.length + ' 个应用？\n\n' + pkgs.join('\n') + '\n\n（只从当前用户移除，可重新安装恢复）')) return;
+  out('appOut', '正在卸载 ' + pkgs.length + ' 个…');
+  toast('正在卸载 ' + pkgs.length + ' 个应用…');
+  api('/api/batch_uninstall?' + qs({ pkgs: pkgs.join(',') }), { method: 'POST' })
+    .then(d => { out('appOut', d.result); toast('卸载完成', 'ok'); loadApps(); }).catch(fail);
+}
+function fixIcons() {
+  if (!S.serial) { toast('先连上设备', 'warn'); return; }
+  const todo = APPS.filter(a => a.icon === false).map(a => a.pkg);
+  if (!todo.length) { toast('图标都齐了', 'ok'); return; }
+  if (FIX.on) return;
+  FIX.on = true; FIX.ok = 0; FIX.fail = 0; FIX.i = 0;
+  const btn = document.getElementById('fixIconBtn');
+  const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+  const waitOne = async (pkg) => {
+    for (let k = 0; k < 160; k++) {
+      const st = await api('/api/icon_state?' + qs({ pkg })).catch(() => null);
+      if (st && st.have) return true;
+      if (st && st.skip) return false;
+      await sleep(1200);
+    }
+    return false;
+  };
+  const run = async () => {
+    while (FIX.i < todo.length) {
+      const pkg = todo[FIX.i];
+      if (btn) btn.textContent = '补图标 ' + (FIX.i + 1) + '/' + todo.length;
+      const r = await api('/api/icons_fix?' + qs({ pkg }), { method: 'POST' }).catch(() => null);
+      if (r && r.have) { FIX.ok++; FIX.i++; continue; }
+      if (r && r.skip) { FIX.fail++; FIX.i++; continue; }
+      if (r && r.err) { FIX.fail++; FIX.i++; continue; }
+      // started 或 busy：等后台进程出结果
+      const good = await waitOne(pkg);
+      if (good) FIX.ok++; else FIX.fail++;
+      FIX.i++;
+    }
+    FIX.on = false;
+    toast('补图标完成：成功 ' + FIX.ok + ' 个，仍缺 ' + FIX.fail + ' 个（缺的会记住，不再重复拉）', FIX.fail ? 'warn' : 'ok');
+    if (btn) btn.disabled = false;
+    loadApps();
+  };
+  toast('开始补 ' + todo.length + ' 个图标：后台逐个拉，页面不用等，可以继续点别的');
+  run();
 }
 function appAct(pkg, action) {
   if (action === 'uninstall' && !confirm('卸载 ' + pkg + ' ？（只从当前用户移除，不是系统级删除）')) return;
-  api('/api/app_action?' + qs({ pkg, action }), { method: 'POST' }).then(d => out('appOut', pkg + ' → ' + action + '\n' + d.result));
+  const label = { stop: '已强制停止', clear: '已清除数据', uninstall: '已卸载', disable: '已禁用', enable: '已启用' }[action] || '已执行';
+  toast('执行 ' + action + '：' + pkg + ' …');
+  api('/api/app_action?' + qs({ pkg, action }), { method: 'POST' })
+    .then(d => {
+      const r = String(d.result || '');
+      out('appOut', pkg + ' → ' + action + '\n' + r);
+      if (/失败|Failure|Exception/i.test(r)) { toast(r.split('\n')[0], 'err'); }
+      else { toast(label + ' · ' + pkg, 'ok'); if (action === 'uninstall') loadApps(); }
+    }).catch(fail);
 }
-function key(code) { api('/api/key?' + qs({ code }), { method: 'POST' }); }
+function key(code) {
+  const name = { up: '上', down: '下', left: '左', right: '右', center: '确定', back: '返回', home: '主页', menu: '菜单', volup: '音量+', voldown: '音量−', play: '播放/暂停', power: '电源', del: '删除' }[code] || code;
+  if (!S.serial) { toast('先连接设备', 'warn'); return; }
+  api('/api/key?' + qs({ code }), { method: 'POST' })
+    .then(d => {
+      const r = String(d && d.result || '');
+      if (/error|unable|not found|Failure/i.test(r)) toast('按键失败：' + r.split('\n')[0], 'err');
+      else toast('已发送 ' + name, 'ok');
+      if (CURV === 'remote') remShotSoon();
+      if (CURV === 'live' && LIVE.on) { clearTimeout(LIVE.timer); LIVE.timer = setTimeout(liveTick, 280); }
+    }).catch(fail);
+}
+let REM_TIMER = null;
+// 方向键/音量键按住不放 → 连续发（电视上长按翻列表才顺手）
+const HOLD = { t: null, iv: null };
+const HOLDABLE = ['up', 'down', 'left', 'right', 'volup', 'voldown'];
+function holdStop() {
+  clearTimeout(HOLD.t); clearInterval(HOLD.iv); HOLD.t = null; HOLD.iv = null;
+}
+function holdBind() {
+  document.addEventListener('pointerdown', (e) => {
+    const b = e.target.closest ? e.target.closest('button') : null;
+    if (!b) return;
+    const m = (b.getAttribute('onclick') || '').match(/key\('(up|down|left|right|volup|voldown)'\)/);
+    if (!m || !S.serial) return;
+    const code = m[1];
+    holdStop();
+    HOLD.t = setTimeout(() => {
+      HOLD.iv = setInterval(() => {
+        api('/api/key?' + qs({ code }), { method: 'POST' }).catch(() => {});
+        if (CURV === 'remote') remShotSoon();
+      }, 150);
+    }, 420);
+  });
+  document.addEventListener('pointerup', holdStop);
+  document.addEventListener('pointercancel', holdStop);
+  document.addEventListener('pointerleave', holdStop);
+}
+function remShotSoon() {
+  const chk = document.getElementById('remAuto');
+  if (!chk || !chk.checked) return;
+  clearTimeout(REM_TIMER);
+  REM_TIMER = setTimeout(remShot, 320);
+}
+function remShot() {
+  const img = document.getElementById('remShot');
+  const ph = document.getElementById('remShotPh');
+  if (!S.serial) { if (ph) { ph.textContent = '先在上面连接设备'; ph.classList.remove('hide'); } return; }
+  img.src = '/api/screenshot?' + qs({ t: Date.now() });
+}
+let LIVE = { on: false, timer: null, busy: false, frames: 0, t0: 0, last: 0 };
+function liveToggle() {
+  if (LIVE.on) { liveStop(); } else { liveStart(); }
+}
+function liveStart() {
+  if (!S.serial) { toast('先连上设备', 'warn'); return; }
+  LIVE.on = true; LIVE.frames = 0; LIVE.t0 = Date.now(); LIVE.last = 0;
+  const btn = document.getElementById('liveBtn');
+  if (btn) { btn.textContent = '■ 停止取景'; btn.classList.add('ghost'); }
+  const ph = document.getElementById('livePh'); if (ph) ph.classList.add('hide');
+  const img = document.getElementById('liveImg'); if (img) img.classList.add('on');
+  liveTick();
+}
+function liveStop() {
+  LIVE.on = false; clearTimeout(LIVE.timer); LIVE.timer = null;
+  const btn = document.getElementById('liveBtn');
+  if (btn) { btn.textContent = '▶ 开始取景'; btn.classList.remove('ghost'); }
+  const st = document.getElementById('liveStat'); if (st) st.textContent = '已停止';
+}
+function liveTick() {
+  if (!LIVE.on) return;
+  const img = document.getElementById('liveImg');
+  const iv = parseInt((document.getElementById('liveIv') || {}).value || '900', 10);
+  const q = parseInt((document.getElementById('liveQ') || {}).value || '72', 10);
+  const t = Date.now();
+  img.onload = () => {
+    LIVE.frames++; LIVE.last = Date.now() - t;
+    const secs = (Date.now() - LIVE.t0) / 1000;
+    const fps = secs > 0 ? (LIVE.frames / secs) : 0;
+    const st = document.getElementById('liveStat');
+    if (st) st.textContent = `约 ${fps.toFixed(1)} 帧/秒 · 本帧 ${LIVE.last}ms · 共 ${LIVE.frames} 帧`;
+    if (LIVE.on) LIVE.timer = setTimeout(liveTick, Math.max(120, iv - LIVE.last));
+  };
+  img.onerror = () => {
+    const st = document.getElementById('liveStat'); if (st) st.textContent = '取帧失败，1.2 秒后重试';
+    if (LIVE.on) LIVE.timer = setTimeout(liveTick, 1200);
+  };
+  img.src = '/api/screenshot?' + qs({ fmt: 'jpeg', quality: q, maxw: 1280, t: t });
+  const ivEl = document.getElementById('liveIv'), qEl = document.getElementById('liveQ');
+  if (ivEl && !ivEl._bound) { ivEl.onchange = () => { if (LIVE.on) { clearTimeout(LIVE.timer); liveTick(); } }; ivEl._bound = 1; }
+  if (qEl && !qEl._bound) { qEl.onchange = () => { if (LIVE.on) { clearTimeout(LIVE.timer); liveTick(); } }; qEl._bound = 1; }
+}
+function liveFull() {
+  const box = document.getElementById('liveBox');
+  if (!box) return;
+  if (document.fullscreenElement) { document.exitFullscreen(); } else if (box.requestFullscreen) { box.requestFullscreen(); }
+}
+let VID = { on: false, ctrl: null, dec: null, ctx: null, sps: null, pps: null, cfg: '', needKey: true, ts: 0, frames: 0, t0: 0, statT: 0 };
+function vidSetStat(t) { const s = document.getElementById('liveStat'); if (s) s.textContent = t; }
+function vidToggle() { if (VID.on) { vidStop(); } else { vidStart(); } }
+async function vidStart() {
+  if (!S.serial) { toast('先连上设备', 'warn'); return; }
+  if (typeof VideoDecoder === 'undefined') { toast('这个浏览器不支持 WebCodecs，只能用取景模式', 'err'); return; }
+  const info = await api('/api/stream?' + qs({ serial: S.serial })).catch(() => null);
+  if (!info || !info.ok) { toast('视频服务没起来' + (info && info.msg ? '：' + info.msg : ''), 'err'); return; }
+  if (LIVE.on) liveStop();
+  const c = document.getElementById('liveCanvas');
+  VID.ctx = c.getContext('2d');
+  c.classList.add('on');
+  const img = document.getElementById('liveImg'); if (img) img.classList.remove('on');
+  const ph = document.getElementById('livePh'); if (ph) ph.classList.add('hide');
+  const b = document.getElementById('vidBtn'); if (b) { b.textContent = '■ 关闭流畅模式'; b.classList.add('ghost'); }
+  VID.on = true; VID.frames = 0; VID.t0 = Date.now(); VID.ts = 0; VID.needKey = true;
+  vidSetStat('正在连流…');
+  vidLoop(info.url);
+  // 这台盒子的视频是硬件层，投屏拿到的是黑屏：6 秒没出画面就自动放弃，别让人干等
+  clearTimeout(VID.watch);
+  VID.watch = setTimeout(() => {
+    if (!VID.on || VID.frames > 0) return;
+    vidStop();
+    try { localStorage.setItem('vid_unsupported', '1'); } catch (e) {}
+    toast('这台盒子的视频是硬件解码层，投屏只能拿到黑屏，已自动退回取景模式（想真流畅得用 HDMI 采集卡）', 'warn');
+  }, 6000);
+}
+function vidStop() {
+  VID.on = false;
+  clearTimeout(VID.watch); VID.watch = null;
+  try { if (VID.ctrl) VID.ctrl.abort(); } catch (e) {}
+  if (VID.dec) { try { VID.dec.close(); } catch (e) {} VID.dec = null; }
+  VID.cfg = '';
+  const c = document.getElementById('liveCanvas'); if (c) c.classList.remove('on');
+  const img = document.getElementById('liveImg'); if (img) img.classList.remove('on');
+  const ph = document.getElementById('livePh'); if (ph) ph.classList.remove('hide');
+  const b = document.getElementById('vidBtn'); if (b) { b.textContent = '🎬 流畅模式'; b.classList.remove('ghost'); }
+  vidSetStat('已停止');
+}
+async function vidLoop(url) {
+  VID.ctrl = new AbortController();
+  try {
+    const res = await fetch(url, { signal: VID.ctrl.signal, cache: 'no-store' });
+    if (!res.ok || !res.body) throw new Error('HTTP ' + res.status);
+    const reader = res.body.getReader();
+    let buf = new Uint8Array(0);
+    while (VID.on) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf = vidConcat(buf, value);
+      buf = vidParse(buf);
+    }
+  } catch (e) {
+    if (VID.on && e.name !== 'AbortError') vidSetStat('流出错：' + (e.message || e));
+  }
+  if (VID.on) { vidSetStat('流断开，2 秒后自动重连…'); setTimeout(() => { if (VID.on) vidLoop(url); }, 2000); }
+}
+function vidConcat(a, b) { const c = new Uint8Array(a.length + b.length); c.set(a, 0); c.set(b, a.length); return c; }
+function vidFindStart(b, from) {
+  for (let i = from; i + 3 < b.length; i++) {
+    if (b[i] === 0 && b[i + 1] === 0 && (b[i + 2] === 1 || (b[i + 2] === 0 && b[i + 3] === 1))) return i;
+  }
+  return -1;
+}
+function vidParse(b) {
+  let pos = 0;
+  while (true) {
+    const s = vidFindStart(b, pos);
+    if (s < 0) return b.slice(Math.max(0, b.length - 4));
+    const sc = (b[s + 2] === 1) ? 3 : 4;
+    const ns = vidFindStart(b, s + sc);
+    if (ns < 0) return b.slice(s);
+    vidNal(b.slice(s + sc, ns));
+    pos = ns;
+  }
+}
+function vidNal(nal) {
+  if (!nal || !nal.length) return;
+  const t = nal[0] & 0x1f;
+  if (t === 7) { VID.sps = nal; vidConfig(); return; }
+  if (t === 8) { VID.pps = nal; vidConfig(); return; }
+  if (t === 5 || t === 1) {
+    if (!VID.dec) return;
+    if (VID.needKey) { if (t !== 5) return; VID.needKey = false; }
+    vidFeed(nal, t === 5);
+  }
+}
+function vidConfig() {
+  if (!VID.sps || !VID.pps) return;
+  const sps = VID.sps, pps = VID.pps;
+  const hex = n => ('0' + (n & 0xff).toString(16)).slice(-2);
+  const codec = 'avc1.' + hex(sps[1]) + hex(sps[2]) + hex(sps[3]);
+  if (VID.cfg === codec && VID.dec) return;
+  if (VID.dec) { try { VID.dec.close(); } catch (e) {} VID.dec = null; }
+  const d = new Uint8Array(11 + sps.length + pps.length);
+  let o = 0;
+  d[o++] = 1; d[o++] = sps[1]; d[o++] = sps[2]; d[o++] = sps[3]; d[o++] = 0xFF; d[o++] = 0xE1;
+  d[o++] = (sps.length >> 8) & 0xff; d[o++] = sps.length & 0xff; d.set(sps, o); o += sps.length;
+  d[o++] = 1; d[o++] = (pps.length >> 8) & 0xff; d[o++] = pps.length & 0xff; d.set(pps, o);
+  try {
+    VID.dec = new VideoDecoder({
+      output: f => vidDraw(f),
+      error: e => {
+        vidSetStat('解码出错，等下一个关键帧…');
+        VID.needKey = true;
+        if (VID.dec) { try { VID.dec.close(); } catch (x) {} VID.dec = null; VID.cfg = ''; }
+      }
+    });
+    VID.dec.configure({ codec: codec, description: d, optimizeForLatency: true });
+    VID.cfg = codec;
+  } catch (e) {
+    vidSetStat('解码器初始化失败：' + e.message);
+    VID.dec = null; VID.cfg = '';
+  }
+}
+function vidFeed(nal, key) {
+  const d = new Uint8Array(4 + nal.length);
+  d[0] = (nal.length >>> 24) & 0xff; d[1] = (nal.length >>> 16) & 0xff;
+  d[2] = (nal.length >>> 8) & 0xff; d[3] = nal.length & 0xff;
+  d.set(nal, 4);
+  try {
+    VID.dec.decode(new EncodedVideoChunk({ type: key ? 'key' : 'delta', timestamp: VID.ts, data: d }));
+    VID.ts += 33333;
+  } catch (e) { VID.needKey = true; }
+}
+function vidDraw(frame) {
+  const c = document.getElementById('liveCanvas');
+  if (c && VID.ctx) {
+    if (c.width !== frame.displayWidth || c.height !== frame.displayHeight) {
+      c.width = frame.displayWidth; c.height = frame.displayHeight;
+    }
+    VID.ctx.drawImage(frame, 0, 0);
+  }
+  frame.close();
+  const now = Date.now();
+  VID.frames++;
+  if (!VID.statT) VID.statT = now;
+  if (now - VID.statT > 700) {
+    const fps = VID.frames / ((now - VID.t0) / 1000);
+    vidSetStat('流畅模式 · ' + fps.toFixed(1) + ' 帧/秒 · ' + (c ? c.width + '×' + c.height : ''));
+    VID.statT = now;
+  }
+}
+
 function sendText() {
   const t = document.getElementById('txt').value;
-  if (!t) return;
-  api('/api/text?' + qs({ text: t }), { method: 'POST' });
-  document.getElementById('txt').value = '';
+  if (!t) { toast('先输入要发送的文字', 'warn'); return; }
+  api('/api/text?' + qs({ text: t }), { method: 'POST' })
+    .then(() => { toast('文字已发送', 'ok'); document.getElementById('txt').value = ''; })
+    .catch(fail);
 }
-function shot() { document.getElementById('shot').src = '/api/screenshot?' + qs({ t: Date.now() }); }
+function shot() {
+  if (!S.serial) { toast('先连接设备', 'warn'); return; }
+  toast('正在截图…');
+  const img = document.getElementById('shot');
+  img.onerror = () => toast('截图失败（设备离线？）', 'err');
+  img.onload = () => toast('截图已更新', 'ok');
+  img.src = '/api/screenshot?' + qs({ t: Date.now() });
+}
+function outTarget() { return document.getElementById('v-tools').classList.contains('on') ? 'toolOut' : 'homeOut'; }
 function runCmd() {
   const c = document.getElementById('cmd').value.trim();
+  if (!c) { toast('先输入要执行的命令', 'warn'); return; }
   out('cmdOut', '$ ' + c + '\n执行中…');
-  api('/api/shell?' + qs({ cmd: c }), { method: 'POST' }).then(d => out('cmdOut', '$ ' + c + '\n' + d.result));
+  api('/api/shell?' + qs({ cmd: c }), { method: 'POST' })
+    .then(d => { out('cmdOut', '$ ' + c + '\n' + d.result); toast('命令已执行', 'ok'); }).catch(fail);
 }
 function shellRun(c) {
-  api('/api/shell?' + qs({ cmd: c }), { method: 'POST' }).then(d => out('toolOut', '$ ' + c + '\n' + d.result));
+  toast('正在执行…');
+  api('/api/shell?' + qs({ cmd: c }), { method: 'POST' })
+    .then(d => { out(outTarget(), '$ ' + c + '\n' + d.result); toast('执行完成', 'ok'); }).catch(fail);
 }
 function optimize() {
-  api('/api/optimize?' + qs(), { method: 'POST' }).then(d => out('homeOut', d.result));
+  toast('正在清理应用缓存…');
+  api('/api/optimize?' + qs(), { method: 'POST' })
+    .then(d => { out(outTarget(), d.result || '清理完成'); toast('清理完成', 'ok'); }).catch(fail);
+}
+function cleanup() {
+  if (!S.serial) { toast('先连接设备', 'warn'); return; }
+  toast('正在瘦身：清缓存、清残留 jar、杀后台…');
+  api('/api/cleanup?' + qs(), { method: 'POST' })
+    .then(d => {
+      const t = '瘦身完成\n之前：' + (d.before || '—') + '\n之后：' + (d.after || '—');
+      out(outTarget(), t);
+      toast('瘦身完成，可用 ' + (d.after || '—'), 'ok');
+      loadStats();
+    }).catch(fail);
 }
 function ls() {
   api('/api/ls?' + qs({ path: document.getElementById('pullPath').value })).then(d => out('lsOut', d.raw));
@@ -324,19 +1139,76 @@ const drop = document.getElementById('drop');
 const apkInput = document.getElementById('apk');
 function installFiles(files) {
   const list = Array.from(files).filter(f => /\.apk$/i.test(f.name));
-  if (!list.length) return;
-  if (!S.serial) return alert('先连接设备');
+  if (!list.length) { toast('只支持 .apk 文件', 'warn'); return; }
+  if (!S.serial) { toast('先连接设备', 'warn'); return; }
+  const wrap = document.getElementById('instPgWrap');
+  const bar = document.getElementById('instPg');
+  if (wrap) { wrap.classList.remove('hide'); bar.style.width = '0%'; }
+  let prev = '';
   let i = 0;
   const next = () => {
-    if (i >= list.length) { out('instOut', prev + '\n全部完成'); return; }
+    if (i >= list.length) { out('instOut', prev + '\n全部完成'); if (wrap) setTimeout(() => wrap.classList.add('hide'), 1200); return; }
     const f = list[i++];
-    out('instOut', prev + '\n正在安装 ' + f.name + ' …');
-    fetch('/api/install?' + qs({ name: f.name }), { method: 'POST', body: f })
-      .then(r => r.json()).then(d => { prev += '\n' + f.name + ' → ' + d.result; out('instOut', prev); next(); });
+    out('instOut', prev + '\n正在上传并安装 ' + f.name + ' …');
+    uploadApk(f, p => { if (bar) bar.style.width = Math.round(p * 100) + '%'; })
+      .then(d => { prev += '\n' + f.name + ' → ' + (d.result || JSON.stringify(d)); out('instOut', prev); next(); })
+      .catch(e => { prev += '\n' + f.name + ' → 失败：' + e.message; out('instOut', prev); next(); });
   };
-  let prev = '';
   next();
 }
+function uploadApk(f, onProgress) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', '/api/install?' + qs({ name: f.name }));
+    xhr.upload.onprogress = e => { if (e.lengthComputable && onProgress) onProgress(e.loaded / e.total); };
+    xhr.onload = () => { try { resolve(JSON.parse(xhr.responseText)); } catch (err) { reject(new Error('返回异常')); } };
+    xhr.onerror = () => reject(new Error('上传失败'));
+    xhr.send(f);
+  });
+}
+// 批量备份所有第三方应用 APK 到电脑
+let BK_DIR = '';
+let BK_RUNNING = false;
+async function backupAll() {
+  if (!S.serial) { toast('先连接设备', 'warn'); return; }
+  if (BK_RUNNING) { toast('正在备份中，稍等', 'warn'); return; }
+  BK_RUNNING = true;
+  const wrap = document.getElementById('bkPgWrap');
+  const bar = document.getElementById('bkPg');
+  const row = document.getElementById('bkRow');
+  const tip = document.getElementById('bkTip');
+  const btn = document.getElementById('bkBtn');
+  wrap.classList.remove('hide'); row.classList.remove('hide');
+  bar.style.width = '0%'; tip.textContent = '正在取应用列表…'; btn.disabled = true;
+  try {
+    const d = await api('/api/backup_dir?' + qs());
+    BK_DIR = d.dir;
+    const res = await api('/api/apps?kind=third&' + qs());
+    const apps = (res && res.apps) || [];
+    if (!apps.length) { tip.textContent = '没有第三方应用可备份'; return; }
+    let done = 0, ok = 0; const bad = [];
+    for (const a of apps) {
+      tip.textContent = `正在导出 ${done + 1}/${apps.length}：${a.name}`;
+      try {
+        const r = await api('/api/backup_one?' + qs({ pkg: a.pkg, dir: BK_DIR }), { method: 'POST' });
+        if (r && r.ok) ok++; else bad.push(a.name);
+      } catch (e) { bad.push(a.name); }
+      done++;
+      bar.style.width = Math.round(done / apps.length * 100) + '%';
+    }
+    tip.innerHTML = `完成：成功 <b>${ok}</b> 个${bad.length ? '，失败 ' + bad.length + ' 个（' + bad.join('、') + '）' : ''}<br><span style="opacity:.75">${BK_DIR}</span>`;
+    toast('备份完成，成功 ' + ok + ' 个', 'ok');
+  } catch (e) {
+    tip.textContent = '备份失败：' + (e && e.message ? e.message : e);
+  } finally {
+    BK_RUNNING = false; btn.disabled = false;
+  }
+}
+function openBackupDir() {
+  if (!BK_DIR) { toast('还没有备份目录', 'warn'); return; }
+  api('/api/open_dir?' + qs({ dir: BK_DIR }), { method: 'POST' });
+}
+
 apkInput.onchange = e => installFiles(e.target.files);
 ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.style.borderColor = '#3b82f6'; }));
 drop.addEventListener('dragleave', () => drop.style.borderColor = '#2e3341');
@@ -359,16 +1231,70 @@ document.getElementById('upf').onchange = e => {
 };
 
 // 导航
-document.querySelectorAll('nav a').forEach(a => a.onclick = () => {
-  document.querySelectorAll('nav a').forEach(x => x.classList.remove('on'));
-  a.classList.add('on');
-  document.querySelectorAll('.view').forEach(v => v.classList.remove('on'));
-  document.getElementById('v-' + a.dataset.v).classList.add('on');
-  if (a.dataset.v === 'apps') loadApps();
-  if (a.dataset.v === 'shot') shot();
+function nav(v) {
+  CURV = v;
+  document.querySelectorAll('nav a').forEach(x => x.classList.toggle('on', x.dataset.v === v));
+  document.querySelectorAll('.view').forEach(x => x.classList.remove('on'));
+  const el = document.getElementById('v-' + v);
+  if (el) el.classList.add('on');
+  if (v === 'apps') loadApps();
+  if (v === 'shot') shot();
+  if (v === 'dash') { loadStats(); }
+  if (v === 'remote') { const ph = document.getElementById('remShotPh'); if (ph) ph.textContent = '点一下「刷新」看眼电视'; remShot(); }
+  if (v !== 'live' && LIVE.on) liveStop();
+  if (v !== 'live' && VID.on) vidStop();
+  if (v === 'live' && !S.serial) toast('先在上面连接设备', 'warn');
+}
+let CURV = 'dash';
+let LAN = null;
+function loadLan() {
+  api('/api/lan').then(d => {
+    LAN = d;
+    const b = document.getElementById('lanBtn');
+    if (!b) return;
+    if (!d || !d.ok) { b.textContent = '📱 手机访问不可用'; b.title = (d && d.msg) || ''; return; }
+    b.textContent = '📱 ' + String(d.url).replace('http://', '').replace(/\/$/, '');
+    b.title = '点一下复制地址：' + d.url;
+  }).catch(() => {});
+}
+function copyLan() {
+  if (!LAN || !LAN.url) { toast('还没拿到地址，稍后再点', 'warn'); return; }
+  const done = () => toast('已复制，手机浏览器打开就能用', 'ok');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(LAN.url).then(done).catch(() => toast(LAN.url, 'warn'));
+  } else { toast(LAN.url, 'warn'); }
+}
+document.querySelectorAll('nav a').forEach(a => a.onclick = () => nav(a.dataset.v));
+loadLan();
+
+/* 遥控页：遥控画面占位切换 */
+document.addEventListener('DOMContentLoaded', () => {
+  const img = document.getElementById('remShot');
+  const ph = document.getElementById('remShotPh');
+  if (img && ph) {
+    img.addEventListener('load', () => { img.classList.add('on'); ph.classList.add('hide'); });
+    img.addEventListener('error', () => { ph.textContent = '抓画面失败，点「刷新」重试'; ph.classList.remove('hide'); img.classList.remove('on'); });
+  }
+});
+
+/* 遥控页：电脑键盘直接控制电视 */
+document.addEventListener('keydown', e => {
+  if (CURV !== 'remote') return;
+  const t = (e.target.tagName || '').toLowerCase();
+  if (t === 'input' || t === 'textarea' || t === 'select') return;
+  const map = {
+    ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right',
+    Enter: 'center', Backspace: 'back', Escape: 'menu', ' ': 'play',
+    PageUp: 'volup', PageDown: 'voldown'
+  };
+  const k = map[e.key];
+  if (!k) return;
+  e.preventDefault();
+  key(k);
 });
 
 refresh();
+holdBind();
 setInterval(refresh, 15000);
 </script>
 </body>
