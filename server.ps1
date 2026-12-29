@@ -5,10 +5,16 @@ Add-Type -AssemblyName System.Drawing -ErrorAction SilentlyContinue
 Add-Type -AssemblyName System.IO.Compression -ErrorAction SilentlyContinue
 Add-Type -AssemblyName System.IO.Compression.FileSystem -ErrorAction SilentlyContinue
 
-$cands = @('D:\QtScrcpy\adb.exe', 'C:\platform-tools\adb.exe')
+$cands = @('C:\platform-tools\adb.exe', 'D:\QtScrcpy\adb.exe')
 $script:ADB = 'adb'
-foreach ($c in $cands) { if (Test-Path $c) { $script:ADB = $c; break } }
-$script:LANPORT = 8771
+function Resolve-Adb {
+    foreach ($c in $cands) { if (Test-Path $c) { return $c } }
+    $w = Get-Command adb.exe -ErrorAction SilentlyContinue
+    if ($w) { return $w.Source }
+    return 'adb'
+}
+$script:ADB = Resolve-Adb
+$script:LANPORT = 8777   # 固定从 8777 起，端口被占才顺延（跳过 8776 视频流）
 
 # 局域网中转：非管理员状态下 http.sys 不能监听局域网地址，
 # 这里用普通 TCP 端口（0.0.0.0:8771）把请求转发到本机 8770，手机/平板即可访问
@@ -605,6 +611,7 @@ function Find-Boxes([string]$serialHint) {
 
 function Adb {
     param([string[]]$a, [int]$sec = 25, [switch]$Raw)
+        if ($script:ADB -ne 'adb' -and -not (Test-Path $script:ADB)) { $script:ADB = Resolve-Adb }
     $argStr = (($a | ForEach-Object { '"' + ($_ -replace '"', '\"') + '"' }) -join ' ')
     $id = [guid]::NewGuid().ToString('N')
     $fOut = Join-Path $env:TEMP "adb_$id.out"
@@ -677,9 +684,48 @@ function Get-LanIp {
     return '127.0.0.1'
 }
 
-function Pick-Serial([string]$s) {    if ($s) { return $s }
-    $d = Get-Devices | Where-Object { $_.state -eq 'device' } | Select-Object -First 1
-    if ($d) { return $d.serial }
+# ---------- 自动重连（机顶盒断电重启后 DHCP 会换 IP，这里自动找回来）----------
+$script:RECON = @{ last = [datetime]::MinValue; lastIp = ''; hits = 0 }
+
+function Get-OnlineSerial {
+    $d = @(Get-Devices | Where-Object { $_.state -eq 'device' })
+    if ($d.Count -gt 0) { return $d[0].serial }
+    return ''
+}
+
+function Auto-Reconnect([string]$want) {
+    $on = Get-OnlineSerial
+    if ($on) { return $on }
+    # 12 秒内只扫一次，避免页面轮询把服务一直堵在扫描上
+    if (((Get-Date) - $script:RECON.last).TotalSeconds -lt 12) { return '' }
+    $script:RECON.last = Get-Date
+    $found = @(Find-Boxes $want)
+    if ($found.Count -eq 0) { return '' }
+    $alive = @()
+    foreach ($ip in $found) {
+        $s = "$ip`:5555"
+        $r = Adb @('connect', $s) -sec 10
+        if ($r -match '(?i)connected to|already connected') { $alive += $s; Save-Device $s }
+    }
+    if ($alive.Count -eq 0) { return '' }
+    # 清掉离线/失效的旧地址，免得下拉框里越堆越多
+    foreach ($d in @(Get-Devices | Where-Object { $_.state -ne 'device' })) { $null = Adb @('disconnect', $d.serial) -sec 8 }
+    $pick = @($alive | Where-Object { $_ -eq $want } | Select-Object -First 1)
+    if (-not $pick) { $pick = $alive[0] }
+    $script:RECON.lastIp = $pick
+    $script:RECON.hits = $script:RECON.hits + 1
+    return $pick
+}
+
+function Pick-Serial([string]$s) {
+    $online = @(Get-Devices | Where-Object { $_.state -eq 'device' })
+    # 指定的设备在线就照旧用
+    if ($s -and @($online | Where-Object { $_.serial -eq $s }).Count -gt 0) { return $s }
+    # 指定设备离线：先退到任意一台在线设备，一台都没有才触发扫描重连
+    if ($online.Count -gt 0) { return $online[0].serial }
+    $n = Auto-Reconnect $s
+    if ($n) { return $n }
+    if ($s) { return $s }
     return ''
 }
 
@@ -699,6 +745,7 @@ function Get-Shell([string]$serial) {
         if ($old -and -not $old.HasExited) { return $old }
     }
     $psi = New-Object System.Diagnostics.ProcessStartInfo
+        if ($script:ADB -ne 'adb' -and -not (Test-Path $script:ADB)) { $script:ADB = Resolve-Adb }
     $psi.FileName = $script:ADB
     $psi.Arguments = "-s `"$serial`" shell"
     $psi.UseShellExecute = $false
@@ -1143,7 +1190,7 @@ for ($i = 0; $i -lt 20; $i++) {
     if ($script:LANRES -eq 'OK') { break }
     $script:LANPORT = $script:LANPORT + 1
     if ($script:LANPORT -eq 8776) { $script:LANPORT = 8777 }   # 8776 是视频流专用，别占
-    if ($script:LANPORT -gt 8790) { $script:LANPORT = 8771 }
+    if ($script:LANPORT -gt 8790) { $script:LANPORT = 8777 }
     Start-Sleep -Milliseconds 250
 }
 
@@ -1162,6 +1209,9 @@ foreach ($sd in @(Get-SavedDevices)) {
         Start-Process -FilePath $script:ADB -ArgumentList @('connect', $sd) -WindowStyle Hidden -ErrorAction SilentlyContinue | Out-Null
     } catch {}
 }
+# 记忆里的地址全都失效（盒子重启换了 IP）就扫一遍网段
+Start-Sleep -Milliseconds 1500
+if (-not (Get-OnlineSerial)) { $null = Auto-Reconnect '' }
 
 while ($listener.IsListening) {
     try { $ctx = $listener.GetContext() } catch { break }

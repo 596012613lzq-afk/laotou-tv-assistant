@@ -300,7 +300,7 @@ pre{
           <div class="sec-h">快捷操作</div>
           <div class="qa">
             <button onclick="key('home')"><i>⌂</i>回到桌面</button>
-            <button onclick="openScrcpy()"><i>▣</i>打开投屏</button>
+            <button onclick="nav('live')"><i>▣</i>实时画面</button>
             <button onclick="dashShot()"><i>◫</i>抓取画面</button>
             <button onclick="optimize()"><i>✦</i>清理缓存</button>
             <button onclick="cleanup()"><i>🧹</i>一键瘦身</button>
@@ -331,7 +331,7 @@ pre{
         <div class="row">
           <button onclick="key('home')">回到桌面</button>
           <button onclick="nav('live')">▶ 实时投屏</button>
-          <button class="ghost" onclick="api('/api/scrcpy',{})">打开外部投屏(QtScrcpy)</button>
+          <button class="ghost" onclick="scanLan()">自动找设备</button>
           <button class="ghost" onclick="optimize()">清理缓存</button>
           <button class="ghost" onclick="shellRun('reboot')">重启设备</button>
         </div>
@@ -448,7 +448,6 @@ pre{
               <option value="55">省流</option>
             </select>
             <button id="liveBtn" onclick="liveToggle()">▶ 开始取景</button>
-            <button id="vidBtn" onclick="vidToggle()">🎬 流畅模式</button>
             <button class="ghost" onclick="liveFull()">全屏</button>
           </span>
         </div>
@@ -566,6 +565,7 @@ function out(id, txt) {
   el.textContent = typeof txt === 'string' ? txt : JSON.stringify(txt, null, 2);
 }
 function refresh() {
+  const prev = S.serial;
   api('/api/devices?' + qs()).then(d => {
     const sel = document.getElementById('serial');
     sel.innerHTML = '';
@@ -578,6 +578,7 @@ function refresh() {
     });
     S.serial = d.serial || ''; sel.value = S.serial;
     setState();
+    if (prev && S.serial && prev !== S.serial) toast('设备地址已自动更新：' + prev + ' → ' + S.serial, 'ok');
     if (S.serial) { loadInfo(); loadStats(); } else { INFO = {}; STATS = {}; renderDash(); }
   }).catch(() => {
     document.getElementById('state').className = 'pill off';
