@@ -107,7 +107,8 @@ pre{
 .app:last-child{border-bottom:0}
 .app:hover{background:#1b2130}
 .app.sysrow{opacity:.92}
-.app code{color:#8fa2bf;flex:1;word-break:break-all;font-size:11.5px;font-family:Consolas,monospace}
+.app code{color:#8fa2bf;flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11.5px;font-family:Consolas,monospace}
+.app .acts{display:flex;gap:6px;flex:0 0 auto;flex-wrap:nowrap;opacity:.55;transition:opacity .15s}
 .ico-wrap{position:relative;width:34px;height:34px;flex:0 0 34px}
 .ico{width:34px;height:34px;border-radius:9px;object-fit:contain;background:#202634;display:block}
 .ico-fb{
@@ -753,6 +754,7 @@ function renderApps() {
       '<button class="sm" onclick="appStart(\'' + a.pkg + '\')">启动</button>' +
       '<button class="sm ghost" onclick="appExport(\'' + a.pkg + '\')">导出</button>' +
       '<button class="sm ghost" onclick="appAct(\'' + a.pkg + '\',\'stop\')">强停</button>' +
+      '<button class="sm ghost" onclick="appToggle(\'' + a.pkg + '\',' + (a.off ? '1' : '0') + ')">' + (a.off ? '启用' : '禁用') + '</button>' +
       '<button class="sm ghost" onclick="appAct(\'' + a.pkg + '\',\'clear\')">清数据</button>' +
       '<button class="sm ghost bad" onclick="appAct(\'' + a.pkg + '\',\'uninstall\')">卸载</button>' +
       '</span></div>';
@@ -828,6 +830,13 @@ function fixIcons() {
   };
   toast('开始补 ' + todo.length + ' 个图标：后台逐个拉，页面不用等，可以继续点别的');
   run();
+}
+function appToggle(pkg, isOff) {
+  const action = isOff ? 'enable' : 'disable';
+  if (!isOff && !confirm('禁用 ' + pkg + '？禁用后它不会自己启动，需要时再点「启用」恢复。')) return;
+  appAct(pkg, action);
+  // 状态变化后刷新列表，让按钮文字跟着变
+  setTimeout(loadApps, 1200);
 }
 function appAct(pkg, action) {
   if (action === 'uninstall' && !confirm('卸载 ' + pkg + ' ？（只从当前用户移除，不是系统级删除）')) return;

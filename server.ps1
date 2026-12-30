@@ -892,6 +892,13 @@ function Get-Apps([string]$serial, [string]$kind) {
     if (-not $pkgs.Count) { return @() }
     $meta = @{}
     try { $meta = Get-PkgMeta $serial } catch {}
+    # 已禁用的包（pm disable-user），界面据此显示「启用/禁用」
+    $dis = @{}
+    try {
+        foreach ($l in ((Sh $serial 'pm list packages -d' 30) -split "`r?`n")) {
+            if ($l -like 'package:*') { $dis[$l.Substring(8).Trim()] = $true }
+        }
+    } catch {}
     $list = @()
     foreach ($p in ($pkgs | Sort-Object -Unique)) {
         $m = $meta[$p]
@@ -903,6 +910,7 @@ function Get-Apps([string]$serial, [string]$kind) {
             ver  = $ver
             sys  = $sys
             icon = (Test-IconHave $p)
+            off  = ($dis.ContainsKey($p))
         }
     }
     return @($list)
