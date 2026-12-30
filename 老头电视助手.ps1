@@ -51,6 +51,11 @@ function Open-Panel {
 
 # —— 画一个托盘图标：渐变圆角方块 + "老"字 ——
 function New-TrayIcon {
+    # 优先用 icons\app.ico（多尺寸，自带 16/24/32/48…）
+    $icoPath = Join-Path $HERE 'icons\app.ico'
+    if (Test-Path -LiteralPath $icoPath) {
+        try { return New-Object System.Drawing.Icon ($icoPath, 32, 32) } catch { }
+    }
     $bmp = New-Object System.Drawing.Bitmap 32, 32
     $g = [System.Drawing.Graphics]::FromImage($bmp)
     $g.SmoothingMode = 'AntiAlias'
@@ -106,6 +111,10 @@ $miRestart.add_Click({
     })
 $miFolder.add_Click({ Start-Process explorer.exe $HERE })
 $miExit.add_Click({
+        $r = [System.Windows.Forms.MessageBox]::Show(
+            "退出会连服务一起停掉，网页就打不开了（再看电视需要重新启动）。`n`n只是想关掉网页？关浏览器标签就行，不用退出。`n`n确定退出吗？",
+            '老头电视助手', 'YesNo', 'Question')
+        if ($r -ne 'Yes') { return }
         $ni.Visible = $false
         Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" |
             Where-Object { $_.CommandLine -match 'server\.ps1' } |
